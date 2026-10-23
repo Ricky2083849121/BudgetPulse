@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<testsuites tests="5" failures="0" errors="0" skipped="0" time="1.272" timestamp="2026-10-22T10:27:26" hostname="localhost">
+  <testsuite name="com.example.budgetpulse.TransactionDaoTest" tests="5" failures="0" errors="0" skipped="0" time="0.45" timestamp="2026-10-22T10:27:26" hostname="localhost">
+    <properties>
+      <property name="device" value="Small_Phone(AVD) - 17" />
+      <property name="flavor" value="" />
+      <property name="project" value=":app" />
+    </properties>
+    <testcase name="observeBetween_onlyReturnsDatesInsideTheRange" classname="com.example.budgetpulse.TransactionDaoTest" time="0.428" />
+    <testcase name="insert_thenReadBack" classname="com.example.budgetpulse.TransactionDaoTest" time="0.004" />
+    <testcase name="delete_removesTheRow" classname="com.example.budgetpulse.TransactionDaoTest" time="0.004" />
+    <testcase name="observeAll_newestFirst" classname="com.example.budgetpulse.TransactionDaoTest" time="0.009" />
+    <testcase name="update_changesTheSavedRow" classname="com.example.budgetpulse.TransactionDaoTest" time="0.005" />
+  </testsuite>
+</testsuites>

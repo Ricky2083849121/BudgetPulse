@@ -1,0 +1,2 @@
+10-22 10:27:25.458  8717  8738 I TestRunner: started: delete_removesTheRow(com.example.budgetpulse.TransactionDaoTest)
+10-22 10:27:25.469  8717  8738 I TestRunner: finished: delete_removesTheRow(com.example.budgetpulse.TransactionDaoTest)

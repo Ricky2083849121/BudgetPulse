@@ -1,0 +1,2 @@
+10-22 10:27:25.485  8717  8738 I TestRunner: started: update_changesTheSavedRow(com.example.budgetpulse.TransactionDaoTest)
+10-22 10:27:25.496  8717  8738 I TestRunner: finished: update_changesTheSavedRow(com.example.budgetpulse.TransactionDaoTest)
