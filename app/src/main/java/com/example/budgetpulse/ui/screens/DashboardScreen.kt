@@ -62,9 +62,9 @@ private data class SampleOverview(
 )
 
 private fun sampleOverview(period: String) = when (period) {
-    "Daily" -> SampleOverview("$102.20", "+$165.00", "-$62.80")
-    "Weekly" -> SampleOverview("$812.40", "+$1,020.00", "-$207.60")
-    else -> SampleOverview("$2,846.80", "+$3,730.00", "-$883.20")
+    "Daily" -> SampleOverview("\$102.20", "+\$165.00", "-\$62.80")
+    "Weekly" -> SampleOverview("\$812.40", "+\$1,020.00", "-\$207.60")
+    else -> SampleOverview("\$2,846.80", "+\$3,730.00", "-\$883.20")
 }
 
 @Composable
@@ -349,8 +349,8 @@ private fun SavingsCard(modifier: Modifier = Modifier) {
         }
         Spacer(Modifier.height(20.dp))
         Row(verticalAlignment = Alignment.Bottom) {
-            Text("$640", fontSize = 28.sp, color = DashboardPalette.white, fontWeight = FontWeight.Bold)
-            Text(" / $1,000", fontSize = 15.sp, color = DashboardPalette.muted, modifier = Modifier.padding(bottom = 3.dp))
+            Text("\$640", fontSize = 28.sp, color = DashboardPalette.white, fontWeight = FontWeight.Bold)
+            Text(" / \$1,000", fontSize = 15.sp, color = DashboardPalette.muted, modifier = Modifier.padding(bottom = 3.dp))
         }
         Spacer(Modifier.height(13.dp))
         Box(
@@ -391,11 +391,11 @@ private fun CardSurface(
 @Composable
 private fun TransactionList() {
     CardSurface {
-        DashboardTransaction("◉", "Grocery shopping", "Food · Today", "-$42.80", Color(0xFF265D4A))
+        DashboardTransaction("◉", "Grocery shopping", "Food · Today", "-\$42.80", Color(0xFF265D4A))
         TransactionDivider()
-        DashboardTransaction("⌂", "Monthly rent", "Housing · Yesterday", "-$450.00", Color(0xFF4A3A62))
+        DashboardTransaction("⌂", "Monthly rent", "Housing · Yesterday", "-\$450.00", Color(0xFF4A3A62))
         TransactionDivider()
-        DashboardTransaction("↗", "Salary payment", "Income · May 19", "+$3,500.00", Color(0xFF205A55))
+        DashboardTransaction("↗", "Salary payment", "Income · May 19", "+\$3,500.00", Color(0xFF205A55))
     }
 }
 
