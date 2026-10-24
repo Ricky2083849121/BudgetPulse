@@ -22,7 +22,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import java.time.LocalDate
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 @Composable
 fun TransactionForm(
@@ -36,7 +38,7 @@ fun TransactionForm(
     var title by rememberSaveable { mutableStateOf(initial?.title ?: "") }
     var category by rememberSaveable { mutableStateOf(initial?.category ?: "Food") }
     var date by rememberSaveable {
-        mutableStateOf(initial?.date ?: LocalDate.now().toString())
+        mutableStateOf(initial?.date ?: SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date()))
     }
     var note by rememberSaveable { mutableStateOf(initial?.note ?: "") }
     var feedback by rememberSaveable { mutableStateOf("") }
@@ -118,7 +120,9 @@ fun TransactionForm(
                 onClick = {
                     val valid = amount.toDoubleOrNull()?.let { it > 0.0 } == true &&
                         title.isNotBlank() &&
-                        runCatching { LocalDate.parse(date) }.isSuccess
+                        runCatching {
+                            SimpleDateFormat("yyyy-MM-dd", Locale.US).apply { isLenient = false }.parse(date)
+                        }.getOrNull() != null
                     feedback = if (!valid) {
                         "Enter a description, positive amount, and a date in YYYY-MM-DD format."
                     } else {
