@@ -29,7 +29,8 @@ fun SideNavigation(
     onInsights: () -> Unit,
     onSettings: () -> Unit,
     onAddTransaction: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    active: String = "Dashboard"
 ) {
     Column(
         modifier = modifier
@@ -52,13 +53,13 @@ fun SideNavigation(
                 fontSize = 17.sp
             )
         }
-        SideMenuEntry("▦", "Dashboard", true, onDashboard)
-        SideMenuEntry("⇄", "Transactions", false, onTransactions)
-        SideMenuEntry("◫", "Analytics", false, onAnalytics)
-        SideMenuEntry("✦", "Insights", false, onInsights)
-        SideMenuEntry("⚙", "Settings", false, onSettings)
+        SideMenuEntry("▦", "Dashboard", active == "Dashboard", onDashboard)
+        SideMenuEntry("⇄", "Transactions", active == "Transactions", onTransactions)
+        SideMenuEntry("◫", "Analytics", active == "Analytics", onAnalytics)
+        SideMenuEntry("✦", "Insights", active == "Insights", onInsights)
+        SideMenuEntry("⚙", "Settings", active == "Settings", onSettings)
         Spacer(Modifier.weight(1f))
-        SideMenuEntry("+", "Add Transaction", true, onAddTransaction)
+        SideMenuEntry("+", "Add Transaction", false, onAddTransaction)
     }
 }
 
