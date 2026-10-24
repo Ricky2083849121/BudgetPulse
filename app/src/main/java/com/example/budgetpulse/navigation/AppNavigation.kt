@@ -1,9 +1,12 @@
 package com.example.budgetpulse.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
+import com.example.budgetpulse.ui.components.BudgetActions
 import com.example.budgetpulse.ui.screens.AddTransactionScreen
 import com.example.budgetpulse.ui.screens.AnalyticsScreen
 import com.example.budgetpulse.ui.screens.DashboardScreen
@@ -20,15 +23,35 @@ object Routes {
     const val DASHBOARD = "dashboard"
     const val TRANSACTIONS = "transactions"
     const val ADD_TRANSACTION = "add_transaction"
-    const val EDIT_TRANSACTION = "edit_transaction"
+    const val EDIT_TRANSACTION = "edit_transaction/{id}"
     const val ANALYTICS = "analytics"
     const val INSIGHTS = "insights"
     const val SETTINGS = "settings"
+
+    fun editTransaction(id: Int): String = "edit_transaction/" + id
 }
 
 @Composable
 fun AppNavigation() {
     val navController = rememberNavController()
+
+    // Shared tab actions for the phone bottom navigation and tablet sidebar.
+    fun openTab(route: String) {
+        navController.navigate(route) {
+            launchSingleTop = true
+            popUpTo(Routes.DASHBOARD) { saveState = true }
+            restoreState = true
+        }
+    }
+
+    val actions = BudgetActions(
+        dashboard = { openTab(Routes.DASHBOARD) },
+        transactions = { openTab(Routes.TRANSACTIONS) },
+        analytics = { openTab(Routes.ANALYTICS) },
+        insights = { openTab(Routes.INSIGHTS) },
+        settings = { openTab(Routes.SETTINGS) },
+        add = { navController.navigate(Routes.ADD_TRANSACTION) }
+    )
 
     NavHost(
         navController = navController,
@@ -58,44 +81,59 @@ fun AppNavigation() {
 
         composable(Routes.DASHBOARD) {
             DashboardScreen(
-                onTransactions = { navController.navigate(Routes.TRANSACTIONS) },
-                onAddTransaction = { navController.navigate(Routes.ADD_TRANSACTION) },
-                onAnalytics = { navController.navigate(Routes.ANALYTICS) },
-                onInsights = { navController.navigate(Routes.INSIGHTS) },
-                onSettings = { navController.navigate(Routes.SETTINGS) }
+                onTransactions = actions.transactions,
+                onAddTransaction = actions.add,
+                onAnalytics = actions.analytics,
+                onInsights = actions.insights,
+                onSettings = actions.settings
             )
         }
 
         composable(Routes.TRANSACTIONS) {
             TransactionsScreen(
-                onBack = { navController.popBackStack() },
-                onAddTransaction = { navController.navigate(Routes.ADD_TRANSACTION) },
-                onEditTransaction = { navController.navigate(Routes.EDIT_TRANSACTION) }
+                onBack = actions.dashboard,
+                onAddTransaction = actions.add,
+                onEditTransaction = { id ->
+                    navController.navigate(Routes.editTransaction(id))
+                },
+                actions = actions
             )
         }
 
         composable(Routes.ADD_TRANSACTION) {
-            AddTransactionScreen(onBack = { navController.popBackStack() })
+            AddTransactionScreen(
+                onBack = { navController.popBackStack() },
+                actions = actions
+            )
         }
 
-        composable(Routes.EDIT_TRANSACTION) {
-            EditTransactionScreen(onBack = { navController.popBackStack() })
+        composable(
+            route = Routes.EDIT_TRANSACTION,
+            arguments = listOf(navArgument("id") { type = NavType.IntType })
+        ) { entry ->
+            val id = entry.arguments?.getInt("id") ?: 1
+            EditTransactionScreen(
+                transactionId = id,
+                onBack = { navController.popBackStack() },
+                actions = actions
+            )
         }
 
         composable(Routes.ANALYTICS) {
-            AnalyticsScreen(onBack = { navController.popBackStack() })
+            AnalyticsScreen(onBack = actions.dashboard, actions = actions)
         }
 
         composable(Routes.INSIGHTS) {
-            InsightsScreen(onBack = { navController.popBackStack() })
+            InsightsScreen(onBack = actions.dashboard, actions = actions)
         }
 
         composable(Routes.SETTINGS) {
             SettingsScreen(
-                onBack = { navController.popBackStack() },
+                onBack = actions.dashboard,
+                actions = actions,
                 onLogout = {
                     navController.navigate(Routes.LOGIN) {
-                        popUpTo(0)
+                        popUpTo(navController.graph.id) { inclusive = true }
                     }
                 }
             )
