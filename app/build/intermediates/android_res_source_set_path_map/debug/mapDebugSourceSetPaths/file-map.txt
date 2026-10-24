@@ -1,8 +1,8 @@
-com.example.budgetpulse.app-pngs-0 C:\Users\dueth\OneDrive\Desktop\BudgetPulse\app\build\generated\res\pngs\debug
-com.example.budgetpulse.app-updated_navigation_xml-1 C:\Users\dueth\OneDrive\Desktop\BudgetPulse\app\build\generated\updated_navigation_xml\debug
-com.example.budgetpulse.app-packageDebugResources-2 C:\Users\dueth\OneDrive\Desktop\BudgetPulse\app\build\intermediates\incremental\debug\packageDebugResources\merged.dir
-com.example.budgetpulse.app-packageDebugResources-3 C:\Users\dueth\OneDrive\Desktop\BudgetPulse\app\build\intermediates\incremental\debug\packageDebugResources\stripped.dir
-com.example.budgetpulse.app-debug-4 C:\Users\dueth\OneDrive\Desktop\BudgetPulse\app\build\intermediates\merged_res\debug\mergeDebugResources
-com.example.budgetpulse.app-debug-5 C:\Users\dueth\OneDrive\Desktop\BudgetPulse\app\src\debug\res
-com.example.budgetpulse.app-main-6 C:\Users\dueth\OneDrive\Desktop\BudgetPulse\app\src\main\res
+com.example.budgetpulse.app-pngs-0 C:\Users\dueth\BudgetPulse\app\build\generated\res\pngs\debug
+com.example.budgetpulse.app-updated_navigation_xml-1 C:\Users\dueth\BudgetPulse\app\build\generated\updated_navigation_xml\debug
+com.example.budgetpulse.app-packageDebugResources-2 C:\Users\dueth\BudgetPulse\app\build\intermediates\incremental\debug\packageDebugResources\merged.dir
+com.example.budgetpulse.app-packageDebugResources-3 C:\Users\dueth\BudgetPulse\app\build\intermediates\incremental\debug\packageDebugResources\stripped.dir
+com.example.budgetpulse.app-debug-4 C:\Users\dueth\BudgetPulse\app\build\intermediates\merged_res\debug\mergeDebugResources
+com.example.budgetpulse.app-debug-5 C:\Users\dueth\BudgetPulse\app\src\debug\res
+com.example.budgetpulse.app-main-6 C:\Users\dueth\BudgetPulse\app\src\main\res
 gradleHome-0 C:\Users\dueth\.gradle

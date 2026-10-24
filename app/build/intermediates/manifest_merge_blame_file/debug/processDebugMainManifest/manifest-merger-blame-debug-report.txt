@@ -12,8 +12,8 @@
 9-->INJECTED
 10
 11    <uses-permission android:name="android.permission.INTERNET" />
-11-->C:\Users\dueth\OneDrive\Desktop\BudgetPulse\app\src\main\AndroidManifest.xml:5:5-67
-11-->C:\Users\dueth\OneDrive\Desktop\BudgetPulse\app\src\main\AndroidManifest.xml:5:22-64
+11-->C:\Users\dueth\BudgetPulse\app\src\main\AndroidManifest.xml:5:5-67
+11-->C:\Users\dueth\BudgetPulse\app\src\main\AndroidManifest.xml:5:22-64
 12
 13    <permission
 13-->[androidx.core:core:1.19.1] C:\Users\dueth\.gradle\caches\9.5.0\transforms\29369145ab04018fdb88b59b3fc9e7d3\transformed\core-1.19.1\AndroidManifest.xml:22:5-24:47
@@ -27,52 +27,52 @@
 17-->[androidx.core:core:1.19.1] C:\Users\dueth\.gradle\caches\9.5.0\transforms\29369145ab04018fdb88b59b3fc9e7d3\transformed\core-1.19.1\AndroidManifest.xml:26:22-94
 18
 19    <application
-19-->C:\Users\dueth\OneDrive\Desktop\BudgetPulse\app\src\main\AndroidManifest.xml:6:5-28:19
+19-->C:\Users\dueth\BudgetPulse\app\src\main\AndroidManifest.xml:6:5-28:19
 20        android:name="com.example.budgetpulse.BudgetPulseApp"
-20-->C:\Users\dueth\OneDrive\Desktop\BudgetPulse\app\src\main\AndroidManifest.xml:15:9-39
+20-->C:\Users\dueth\BudgetPulse\app\src\main\AndroidManifest.xml:15:9-39
 21        android:allowBackup="true"
-21-->C:\Users\dueth\OneDrive\Desktop\BudgetPulse\app\src\main\AndroidManifest.xml:7:9-35
+21-->C:\Users\dueth\BudgetPulse\app\src\main\AndroidManifest.xml:7:9-35
 22        android:appComponentFactory="androidx.core.app.CoreComponentFactory"
 22-->[androidx.core:core:1.19.1] C:\Users\dueth\.gradle\caches\9.5.0\transforms\29369145ab04018fdb88b59b3fc9e7d3\transformed\core-1.19.1\AndroidManifest.xml:28:18-86
 23        android:dataExtractionRules="@xml/data_extraction_rules"
-23-->C:\Users\dueth\OneDrive\Desktop\BudgetPulse\app\src\main\AndroidManifest.xml:8:9-65
+23-->C:\Users\dueth\BudgetPulse\app\src\main\AndroidManifest.xml:8:9-65
 24        android:debuggable="true"
 25        android:extractNativeLibs="false"
 25-->INJECTED
 26        android:fullBackupContent="@xml/backup_rules"
-26-->C:\Users\dueth\OneDrive\Desktop\BudgetPulse\app\src\main\AndroidManifest.xml:9:9-54
+26-->C:\Users\dueth\BudgetPulse\app\src\main\AndroidManifest.xml:9:9-54
 27        android:icon="@mipmap/ic_launcher"
-27-->C:\Users\dueth\OneDrive\Desktop\BudgetPulse\app\src\main\AndroidManifest.xml:10:9-43
+27-->C:\Users\dueth\BudgetPulse\app\src\main\AndroidManifest.xml:10:9-43
 28        android:label="@string/app_name"
-28-->C:\Users\dueth\OneDrive\Desktop\BudgetPulse\app\src\main\AndroidManifest.xml:11:9-41
+28-->C:\Users\dueth\BudgetPulse\app\src\main\AndroidManifest.xml:11:9-41
 29        android:roundIcon="@mipmap/ic_launcher_round"
-29-->C:\Users\dueth\OneDrive\Desktop\BudgetPulse\app\src\main\AndroidManifest.xml:12:9-54
+29-->C:\Users\dueth\BudgetPulse\app\src\main\AndroidManifest.xml:12:9-54
 30        android:supportsRtl="true"
-30-->C:\Users\dueth\OneDrive\Desktop\BudgetPulse\app\src\main\AndroidManifest.xml:13:9-35
+30-->C:\Users\dueth\BudgetPulse\app\src\main\AndroidManifest.xml:13:9-35
 31        android:testOnly="true"
 32        android:theme="@style/Theme.BudgetPulse" >
-32-->C:\Users\dueth\OneDrive\Desktop\BudgetPulse\app\src\main\AndroidManifest.xml:14:9-49
+32-->C:\Users\dueth\BudgetPulse\app\src\main\AndroidManifest.xml:14:9-49
 33        <activity
-33-->C:\Users\dueth\OneDrive\Desktop\BudgetPulse\app\src\main\AndroidManifest.xml:16:9-27:20
+33-->C:\Users\dueth\BudgetPulse\app\src\main\AndroidManifest.xml:16:9-27:20
 34            android:name="com.example.budgetpulse.MainActivity"
-34-->C:\Users\dueth\OneDrive\Desktop\BudgetPulse\app\src\main\AndroidManifest.xml:17:13-41
+34-->C:\Users\dueth\BudgetPulse\app\src\main\AndroidManifest.xml:17:13-41
 35            android:exported="true"
-35-->C:\Users\dueth\OneDrive\Desktop\BudgetPulse\app\src\main\AndroidManifest.xml:18:13-36
+35-->C:\Users\dueth\BudgetPulse\app\src\main\AndroidManifest.xml:18:13-36
 36            android:label="@string/app_name"
-36-->C:\Users\dueth\OneDrive\Desktop\BudgetPulse\app\src\main\AndroidManifest.xml:19:13-45
+36-->C:\Users\dueth\BudgetPulse\app\src\main\AndroidManifest.xml:19:13-45
 37            android:theme="@style/Theme.BudgetPulse"
-37-->C:\Users\dueth\OneDrive\Desktop\BudgetPulse\app\src\main\AndroidManifest.xml:20:13-53
+37-->C:\Users\dueth\BudgetPulse\app\src\main\AndroidManifest.xml:20:13-53
 38            android:windowSoftInputMode="adjustResize" >
-38-->C:\Users\dueth\OneDrive\Desktop\BudgetPulse\app\src\main\AndroidManifest.xml:21:13-55
+38-->C:\Users\dueth\BudgetPulse\app\src\main\AndroidManifest.xml:21:13-55
 39            <intent-filter>
-39-->C:\Users\dueth\OneDrive\Desktop\BudgetPulse\app\src\main\AndroidManifest.xml:22:13-26:29
+39-->C:\Users\dueth\BudgetPulse\app\src\main\AndroidManifest.xml:22:13-26:29
 40                <action android:name="android.intent.action.MAIN" />
-40-->C:\Users\dueth\OneDrive\Desktop\BudgetPulse\app\src\main\AndroidManifest.xml:23:17-69
-40-->C:\Users\dueth\OneDrive\Desktop\BudgetPulse\app\src\main\AndroidManifest.xml:23:25-66
+40-->C:\Users\dueth\BudgetPulse\app\src\main\AndroidManifest.xml:23:17-69
+40-->C:\Users\dueth\BudgetPulse\app\src\main\AndroidManifest.xml:23:25-66
 41
 42                <category android:name="android.intent.category.LAUNCHER" />
-42-->C:\Users\dueth\OneDrive\Desktop\BudgetPulse\app\src\main\AndroidManifest.xml:25:17-77
-42-->C:\Users\dueth\OneDrive\Desktop\BudgetPulse\app\src\main\AndroidManifest.xml:25:27-74
+42-->C:\Users\dueth\BudgetPulse\app\src\main\AndroidManifest.xml:25:17-77
+42-->C:\Users\dueth\BudgetPulse\app\src\main\AndroidManifest.xml:25:27-74
 43            </intent-filter>
 44        </activity>
 45        <activity

@@ -1,2 +1,0 @@
-10-22 10:27:25.471  8717  8738 I TestRunner: started: observeAll_newestFirst(com.example.budgetpulse.TransactionDaoTest)
-10-22 10:27:25.483  8717  8738 I TestRunner: finished: observeAll_newestFirst(com.example.budgetpulse.TransactionDaoTest)

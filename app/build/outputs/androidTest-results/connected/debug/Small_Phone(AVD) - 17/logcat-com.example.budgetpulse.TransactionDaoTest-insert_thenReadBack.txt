@@ -1,2 +1,0 @@
-10-22 10:27:25.443  8717  8738 I TestRunner: started: insert_thenReadBack(com.example.budgetpulse.TransactionDaoTest)
-10-22 10:27:25.455  8717  8738 I TestRunner: finished: insert_thenReadBack(com.example.budgetpulse.TransactionDaoTest)

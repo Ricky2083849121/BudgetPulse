@@ -3,24 +3,24 @@
 3    package="com.example.budgetpulse.test" >
 4
 5    <uses-sdk
-5-->C:\Users\dueth\OneDrive\Desktop\BudgetPulse\app\build\intermediates\tmp\manifest\androidTest\debug\tempFile1ProcessTestManifest17635808899484036162.xml:5:5-74
+5-->C:\Users\dueth\BudgetPulse\app\build\intermediates\tmp\manifest\androidTest\debug\tempFile1ProcessTestManifest7344332536247677495.xml:5:5-74
 6        android:minSdkVersion="24"
-6-->C:\Users\dueth\OneDrive\Desktop\BudgetPulse\app\build\intermediates\tmp\manifest\androidTest\debug\tempFile1ProcessTestManifest17635808899484036162.xml:5:15-41
+6-->C:\Users\dueth\BudgetPulse\app\build\intermediates\tmp\manifest\androidTest\debug\tempFile1ProcessTestManifest7344332536247677495.xml:5:15-41
 7        android:targetSdkVersion="37" />
-7-->C:\Users\dueth\OneDrive\Desktop\BudgetPulse\app\build\intermediates\tmp\manifest\androidTest\debug\tempFile1ProcessTestManifest17635808899484036162.xml:5:42-71
+7-->C:\Users\dueth\BudgetPulse\app\build\intermediates\tmp\manifest\androidTest\debug\tempFile1ProcessTestManifest7344332536247677495.xml:5:42-71
 8
 9    <instrumentation
-9-->C:\Users\dueth\OneDrive\Desktop\BudgetPulse\app\build\intermediates\tmp\manifest\androidTest\debug\tempFile1ProcessTestManifest17635808899484036162.xml:7:5-11:73
+9-->C:\Users\dueth\BudgetPulse\app\build\intermediates\tmp\manifest\androidTest\debug\tempFile1ProcessTestManifest7344332536247677495.xml:7:5-11:73
 10        android:name="androidx.test.runner.AndroidJUnitRunner"
-10-->C:\Users\dueth\OneDrive\Desktop\BudgetPulse\app\build\intermediates\tmp\manifest\androidTest\debug\tempFile1ProcessTestManifest17635808899484036162.xml:7:22-76
+10-->C:\Users\dueth\BudgetPulse\app\build\intermediates\tmp\manifest\androidTest\debug\tempFile1ProcessTestManifest7344332536247677495.xml:7:22-76
 11        android:functionalTest="false"
-11-->C:\Users\dueth\OneDrive\Desktop\BudgetPulse\app\build\intermediates\tmp\manifest\androidTest\debug\tempFile1ProcessTestManifest17635808899484036162.xml:10:22-52
+11-->C:\Users\dueth\BudgetPulse\app\build\intermediates\tmp\manifest\androidTest\debug\tempFile1ProcessTestManifest7344332536247677495.xml:10:22-52
 12        android:handleProfiling="false"
-12-->C:\Users\dueth\OneDrive\Desktop\BudgetPulse\app\build\intermediates\tmp\manifest\androidTest\debug\tempFile1ProcessTestManifest17635808899484036162.xml:9:22-53
+12-->C:\Users\dueth\BudgetPulse\app\build\intermediates\tmp\manifest\androidTest\debug\tempFile1ProcessTestManifest7344332536247677495.xml:9:22-53
 13        android:label="Tests for com.example.budgetpulse"
-13-->C:\Users\dueth\OneDrive\Desktop\BudgetPulse\app\build\intermediates\tmp\manifest\androidTest\debug\tempFile1ProcessTestManifest17635808899484036162.xml:11:22-71
+13-->C:\Users\dueth\BudgetPulse\app\build\intermediates\tmp\manifest\androidTest\debug\tempFile1ProcessTestManifest7344332536247677495.xml:11:22-71
 14        android:targetPackage="com.example.budgetpulse" />
-14-->C:\Users\dueth\OneDrive\Desktop\BudgetPulse\app\build\intermediates\tmp\manifest\androidTest\debug\tempFile1ProcessTestManifest17635808899484036162.xml:8:22-69
+14-->C:\Users\dueth\BudgetPulse\app\build\intermediates\tmp\manifest\androidTest\debug\tempFile1ProcessTestManifest7344332536247677495.xml:8:22-69
 15
 16    <uses-permission android:name="android.permission.REORDER_TASKS" />
 16-->[androidx.test:core:1.7.0] C:\Users\dueth\.gradle\caches\9.5.0\transforms\16226c6772c87f01b82571bc90113766\transformed\core-1.7.0\AndroidManifest.xml:24:5-72
