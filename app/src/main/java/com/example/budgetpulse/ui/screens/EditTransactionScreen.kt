@@ -1,16 +1,21 @@
 package com.example.budgetpulse.ui.screens
 
 import androidx.compose.runtime.Composable
+import com.example.budgetpulse.ui.components.BudgetActions
 import com.example.budgetpulse.ui.components.TransactionForm
+import com.example.budgetpulse.ui.components.demoTransactions
 
 @Composable
-fun EditTransactionScreen(onBack: () -> Unit) {
+fun EditTransactionScreen(
+    transactionId: Int,
+    onBack: () -> Unit,
+    actions: BudgetActions
+) {
+    val sample = demoTransactions.find { it.id == transactionId }
     TransactionForm(
-        title = "Edit Transaction",
-        saveButtonText = "Save changes",
-        onSave = onBack,
+        heading = "Edit transaction",
+        initial = sample,
         onBack = onBack,
-        showDeleteButton = true,
-        onDelete = onBack
+        actions = actions
     )
 }
