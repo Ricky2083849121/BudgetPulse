@@ -129,7 +129,7 @@ fun AppNavigation() {
         }
 
         composable(Routes.ANALYTICS) {
-            AnalyticsScreen(onBack = actions.dashboard, actions = actions)
+            AnalyticsScreen(onBack = actions.dashboard, actions = actions, repository = repository)
         }
 
         composable(Routes.INSIGHTS) {
