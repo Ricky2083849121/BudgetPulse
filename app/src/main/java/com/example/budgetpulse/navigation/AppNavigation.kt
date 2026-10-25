@@ -1,6 +1,9 @@
 package com.example.budgetpulse.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
+import com.example.budgetpulse.BudgetPulseApp
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -28,12 +31,14 @@ object Routes {
     const val INSIGHTS = "insights"
     const val SETTINGS = "settings"
 
-    fun editTransaction(id: Int): String = "edit_transaction/" + id
+    fun editTransaction(id: Long): String = "edit_transaction/" + id
 }
 
 @Composable
 fun AppNavigation() {
     val navController = rememberNavController()
+    val application = LocalContext.current.applicationContext as BudgetPulseApp
+    val repository = remember(application) { application.container.transactionRepository }
 
     // Shared tab actions for the phone bottom navigation and tablet sidebar.
     fun openTab(route: String) {
@@ -96,26 +101,29 @@ fun AppNavigation() {
                 onEditTransaction = { id ->
                     navController.navigate(Routes.editTransaction(id))
                 },
-                actions = actions
+                actions = actions,
+                repository = repository
             )
         }
 
         composable(Routes.ADD_TRANSACTION) {
             AddTransactionScreen(
                 onBack = { navController.popBackStack() },
-                actions = actions
+                actions = actions,
+                repository = repository
             )
         }
 
         composable(
             route = Routes.EDIT_TRANSACTION,
-            arguments = listOf(navArgument("id") { type = NavType.IntType })
+            arguments = listOf(navArgument("id") { type = NavType.LongType })
         ) { entry ->
-            val id = entry.arguments?.getInt("id") ?: 1
+            val id = entry.arguments?.getLong("id") ?: -1L
             EditTransactionScreen(
                 transactionId = id,
                 onBack = { navController.popBackStack() },
-                actions = actions
+                actions = actions,
+                repository = repository
             )
         }
 
