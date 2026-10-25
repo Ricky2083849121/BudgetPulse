@@ -44,12 +44,12 @@ import androidx.compose.ui.unit.sp
 // Shared colours for the light authentication screens.
 // Main application colours will be styled separately later.
 object AuthColors {
-    val Mint = Color(0xFFF0F8F4)
-    val Teal = Color(0xFF159E91)
-    val DarkText = Color(0xFF172C2A)
-    val MutedText = Color(0xFF71817C)
-    val InputBorder = Color(0xFFDCE7E2)
-    val TabBackground = Color(0xFFF1F5F3)
+    val Mint: Color @Composable get() = BudgetColors.background
+    val Teal: Color @Composable get() = BudgetColors.teal
+    val DarkText: Color @Composable get() = BudgetColors.white
+    val MutedText: Color @Composable get() = BudgetColors.muted
+    val InputBorder: Color @Composable get() = BudgetColors.border
+    val TabBackground: Color @Composable get() = BudgetColors.elevated
 }
 
 @Composable
@@ -74,7 +74,7 @@ fun AuthScreenFrame(
                 .widthIn(max = 440.dp)
                 .fillMaxWidth()
                 .shadow(14.dp, RoundedCornerShape(28.dp))
-                .background(Color.White, RoundedCornerShape(28.dp))
+                .background(BudgetColors.card, RoundedCornerShape(28.dp))
                 .padding(horizontal = 26.dp, vertical = 30.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
@@ -183,7 +183,7 @@ private fun AuthTab(
     Box(
         modifier = modifier
             .background(
-                if (selected) Color.White else AuthColors.TabBackground,
+                if (selected) BudgetColors.card else AuthColors.TabBackground,
                 RoundedCornerShape(11.dp)
             )
             .clickable(onClick = onClick)
@@ -257,8 +257,8 @@ fun AuthTextField(
             colors = OutlinedTextFieldDefaults.colors(
                 focusedBorderColor = AuthColors.Teal,
                 unfocusedBorderColor = AuthColors.InputBorder,
-                focusedContainerColor = Color.White,
-                unfocusedContainerColor = Color.White,
+                focusedContainerColor = BudgetColors.card,
+                unfocusedContainerColor = BudgetColors.card,
                 focusedTextColor = AuthColors.DarkText,
                 unfocusedTextColor = AuthColors.DarkText,
                 cursorColor = AuthColors.Teal

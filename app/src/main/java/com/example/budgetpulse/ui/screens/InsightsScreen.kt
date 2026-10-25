@@ -1,139 +1,82 @@
 package com.example.budgetpulse.ui.screens
-
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.budgetpulse.ui.components.BudgetActions
-import com.example.budgetpulse.ui.components.BudgetButton
-import com.example.budgetpulse.ui.components.BudgetCard
-import com.example.budgetpulse.ui.components.BudgetColors
-import com.example.budgetpulse.ui.components.BudgetHeading
-import com.example.budgetpulse.ui.components.BudgetPageScaffold
-import com.example.budgetpulse.ui.components.BudgetTextField
-
+import coil3.compose.SubcomposeAsyncImage
+import coil3.request.ImageRequest
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.budgetpulse.data.network.*
+import com.example.budgetpulse.data.settings.LocalUserSettings
+import com.example.budgetpulse.ui.components.*
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+import java.util.Locale
+data class ExchangeState(val loading: Boolean = true, val rate: ExchangeRate? = null, val error: String? = null)
+class InsightsViewModel : ViewModel() {
+    private val mutableState = MutableStateFlow(ExchangeState())
+    val state = mutableState.asStateFlow()
+    init { refresh() }
+    fun refresh() {
+        mutableState.value = ExchangeState()
+        viewModelScope.launch {
+            try {
+                val rate = ExchangeService.api.latest()
+                require(rate.base == "USD" && rate.quote == "MYR" && rate.rate.isFinite() && rate.rate > 0 && rate.date.isNotBlank())
+                mutableState.value = ExchangeState(loading = false, rate = rate)
+            } catch (e: CancellationException) { throw e }
+            catch (e: Exception) { mutableState.value = ExchangeState(loading = false, error = "Unable to load exchange rates. Check your connection and retry.") }
+        }
+    }
+}
 @Composable
-fun InsightsScreen(onBack: () -> Unit, actions: BudgetActions) {
-    var message by rememberSaveable { mutableStateOf("") }
-    var lastQuestion by rememberSaveable { mutableStateOf("") }
-
+fun InsightsScreen(onBack: () -> Unit, actions: BudgetActions, model: InsightsViewModel = viewModel()) {
+    val state by model.state.collectAsStateWithLifecycle()
+    val currency = LocalUserSettings.current.currency
+    var imageAttempt by remember { mutableIntStateOf(0) }
+    val context = LocalContext.current
+    val imageRequest = remember(imageAttempt, context) {
+        ImageRequest.Builder(context).data("https://images.unsplash.com/photo-1579621970563-ebec7560ff3e?w=1000&auto=format&fit=crop&q=80&retry=" + imageAttempt).build()
+    }
     BudgetPageScaffold(activePage = "Insights", actions = actions) {
-        Column(
-            modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            BudgetHeading("Smart Insights", "Little tips for healthier money habits")
-            Text("PREVIEW MODE · AI / REST API NOT CONNECTED",
-                color = BudgetColors.mint, fontSize = 11.sp)
-
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            BudgetHeading("Financial Insights", "Exchange information and simple money habits")
             BudgetCard {
-                Text("✦   DAILY TIP", color = BudgetColors.mint,
-                    fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                Spacer(Modifier.height(6.dp))
-                Text("Use the 24-hour rule", color = BudgetColors.white,
-                    fontSize = 22.sp, fontWeight = FontWeight.Bold)
-                Text(
-                    "Before buying something you don't need right away, wait 24 hours. " +
-                        "You might decide that saving the money feels better.",
-                    color = BudgetColors.muted, fontSize = 14.sp
-                )
-                Text(
-                    "Illustrative tip — real tips will be retrieved using an API.",
-                    color = BudgetColors.mint, fontSize = 11.sp
-                )
+                Text("USD / MYR reference rate", color = BudgetColors.white, fontSize = 20.sp)
+                if (state.loading) CircularProgressIndicator()
+                state.error?.let { Text(it, color = BudgetColors.red) }
+                state.rate?.let { rate ->
+                    Text("1 USD = %.4f MYR".format(Locale.US, rate.rate), color = BudgetColors.mint, fontSize = 24.sp)
+                    Text("Rate date: " + rate.date + " · Source: Frankfurter", color = BudgetColors.muted)
+                    val summary = if (currency == "MYR") "100 USD ≈ %.2f MYR".format(Locale.US, 100 * rate.rate)
+                        else "100 MYR ≈ %.2f USD".format(Locale.US, 100 / rate.rate)
+                    Text("Preferred display: " + currency + " · " + summary, color = BudgetColors.white)
+                }
+                Text("Daily reference information; bank rates and fees may differ. This summary does not convert your USD ledger or savings target.", color = BudgetColors.muted)
+                BudgetButton(if (state.loading) "Loading…" else "Refresh rate", { model.refresh() }, enabled = !state.loading)
             }
-
             BudgetCard {
-                Text("Suggested questions", color = BudgetColors.white,
-                    fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                listOf(
-                    "How can I save more each month?",
-                    "What is a simple budgeting rule?",
-                    "How do I avoid impulse spending?"
-                ).forEach { question ->
-                    Box(
-                        modifier = Modifier.fillMaxWidth()
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(BudgetColors.elevated)
-                            .clickable { message = question }
-                            .padding(14.dp)
-                    ) {
-                        Text(question + "  ↗", color = BudgetColors.white, fontSize = 13.sp)
-                    }
-                }
+                Text("Build a savings habit", color = BudgetColors.white, fontSize = 20.sp)
+                SubcomposeAsyncImage(model = imageRequest, contentDescription = "Coins and a growing savings plant",
+                    modifier = Modifier.fillMaxWidth().height(190.dp), contentScale = ContentScale.Crop,
+                    loading = { Box(Modifier.fillMaxSize()) { CircularProgressIndicator() } },
+                    error = { Column { Text("Image could not load.", color = BudgetColors.red); BudgetButton("Retry image", { imageAttempt++ }) } })
+                Text("Photo: Unsplash · loaded from the web", color = BudgetColors.muted, fontSize = 11.sp)
+                Text("Set aside savings when income arrives. Review recurring expenses monthly. Wait 24 hours before an unplanned purchase.", color = BudgetColors.white)
+                Text("General educational tips, not personalised financial advice.", color = BudgetColors.muted)
             }
-
-            BudgetCard {
-                Text("✦ BudgetPulse AI Coach", color = BudgetColors.white,
-                    fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                Box(
-                    modifier = Modifier.fillMaxWidth()
-                        .clip(RoundedCornerShape(14.dp))
-                        .background(BudgetColors.elevated)
-                        .padding(14.dp)
-                ) {
-                    Text(
-                        "Hi! Ask me a money question. The real AI assistant " +
-                            "will be connected after the network layer is ready.",
-                        color = BudgetColors.muted,
-                        fontSize = 13.sp
-                    )
-                }
-                if (lastQuestion.isNotEmpty()) {
-                    Box(
-                        modifier = Modifier.fillMaxWidth()
-                            .clip(RoundedCornerShape(14.dp))
-                            .background(Color(0xFF175A53))
-                            .padding(14.dp)
-                    ) {
-                        Text(lastQuestion, color = Color.White, fontSize = 13.sp)
-                    }
-                    Text(
-                        "Preview only — this message was not sent. API integration is still needed.",
-                        color = BudgetColors.mint,
-                        fontSize = 12.sp
-                    )
-                }
-                BudgetTextField(
-                    label = "Ask about budgeting",
-                    value = message,
-                    onValueChange = { message = it },
-                    placeholder = "Type your question..."
-                )
-                BudgetButton(
-                    text = "Send",
-                    onClick = {
-                        lastQuestion = message.trim()
-                        message = ""
-                    },
-                    enabled = message.isNotBlank(),
-                    modifier = Modifier.fillMaxWidth()
-                )
-            }
-            Spacer(Modifier.height(12.dp))
         }
     }
 }

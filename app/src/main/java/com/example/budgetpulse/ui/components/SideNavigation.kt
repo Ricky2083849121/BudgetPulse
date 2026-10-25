@@ -36,7 +36,7 @@ fun SideNavigation(
         modifier = modifier
             .width(205.dp)
             .fillMaxHeight()
-            .background(Color(0xFF101A1A))
+            .background(BudgetColors.card)
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
@@ -44,11 +44,11 @@ fun SideNavigation(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.padding(bottom = 22.dp)
         ) {
-            Text("▥", fontSize = 26.sp, color = Color(0xFF41D1BA))
+            Text("▥", fontSize = 26.sp, color = BudgetColors.mint)
             Spacer(Modifier.width(10.dp))
             Text(
                 "BudgetPulse",
-                color = Color.White,
+                color = BudgetColors.white,
                 fontWeight = FontWeight.Bold,
                 fontSize = 17.sp
             )
@@ -70,8 +70,8 @@ private fun SideMenuEntry(
     selected: Boolean,
     onClick: () -> Unit
 ) {
-    val backgroundColor = if (selected) Color(0xFF125950) else Color.Transparent
-    val textColor = if (selected) Color(0xFFB9FFF2) else Color(0xFFA7B9B6)
+    val backgroundColor = if (selected) BudgetColors.elevated else Color.Transparent
+    val textColor = if (selected) BudgetColors.mint else BudgetColors.muted
 
     Row(
         modifier = Modifier

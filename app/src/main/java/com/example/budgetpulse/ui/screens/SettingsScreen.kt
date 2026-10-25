@@ -11,11 +11,12 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.*
+import androidx.compose.ui.platform.LocalContext
+import com.example.budgetpulse.data.settings.*
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.CancellationException
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -35,9 +36,12 @@ fun SettingsScreen(
     onLogout: () -> Unit,
     actions: BudgetActions
 ) {
-    var currency by rememberSaveable { mutableStateOf("USD ($)") }
-    var theme by rememberSaveable { mutableStateOf("Dark") }
-    var savingsTarget by rememberSaveable { mutableStateOf("1000") }
+    val settings = LocalUserSettings.current
+    val context = LocalContext.current
+    val store = remember { SettingsStore(context) }
+    val scope = rememberCoroutineScope()
+    var savingsTarget by rememberSaveable(settings.monthlyTarget) { mutableStateOf(settings.monthlyTarget.toString()) }
+    var saving by remember { mutableStateOf(false) }
     var feedback by rememberSaveable { mutableStateOf("") }
 
     BudgetPageScaffold(activePage = "Settings", actions = actions) {
@@ -46,7 +50,7 @@ fun SettingsScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             BudgetHeading("Settings", "Make BudgetPulse feel like yours")
-            Text("LOCAL PREVIEW · DATASTORE NOT CONNECTED",
+            Text("PREFERENCES SAVED ON THIS DEVICE",
                 color = BudgetColors.mint, fontSize = 11.sp)
 
             BudgetCard {
@@ -57,8 +61,8 @@ fun SettingsScreen(
                     listOf("USD ($)", "MYR (RM)").forEach { option ->
                         BudgetChip(
                             text = option,
-                            selected = currency == option,
-                            onClick = { currency = option },
+                            selected = settings.currency == option.substringBefore(" "),
+                            onClick = { scope.launch { try { store.setCurrency(option.substringBefore(" ")); feedback = "Currency preference saved." } catch(e: CancellationException) { throw e } catch(e: Exception) { feedback = "Could not save preference. Try again." } } },
                             modifier = Modifier.weight(1f)
                         )
                     }
@@ -68,14 +72,14 @@ fun SettingsScreen(
                     listOf("Light", "Dark", "System").forEach { option ->
                         BudgetChip(
                             text = option,
-                            selected = theme == option,
-                            onClick = { theme = option },
+                            selected = settings.theme == option,
+                            onClick = { scope.launch { try { store.setTheme(option) } catch(e: CancellationException) { throw e } catch(e: Exception) { feedback = "Could not save theme. Try again." } } },
                             modifier = Modifier.weight(1f)
                         )
                     }
                 }
                 Text(
-                    "Theme selection is a preview; app-wide theme switching comes with DataStore integration.",
+                    "Currency is a saved display preference for the exchange summary. All ledger entries and savings targets remain USD; selecting MYR does not convert or relabel them. See Insights for the dated reference rate.",
                     color = BudgetColors.muted,
                     fontSize = 11.sp
                 )
@@ -87,18 +91,26 @@ fun SettingsScreen(
                 Text("Set an amount you'd like to save each month.",
                     color = BudgetColors.muted, fontSize = 13.sp)
                 BudgetTextField(
-                    label = "Target amount",
+                    label = "Target amount (USD)",
                     value = savingsTarget,
                     onValueChange = { savingsTarget = it.filter { c -> c.isDigit() || c == '.' } },
                     placeholder = "1000"
                 )
                 BudgetButton(
-                    text = "Save preferences",
+                    text = if (saving) "Saving…" else "Save savings target",
+                    enabled = !saving,
                     onClick = {
-                        feedback = if (savingsTarget.toDoubleOrNull()?.let { it > 0 } == true) {
-                            "Preview only — preferences won't persist until DataStore is connected."
+                        val amount = savingsTarget.toDoubleOrNull()
+                        if (amount == null || !amount.isFinite() || amount <= 0) {
+                            feedback = "Enter a finite positive USD target."
                         } else {
-                            "Please enter a positive savings target."
+                            saving = true
+                            scope.launch {
+                                try { store.setTarget(amount); feedback = "Savings target saved." }
+                                catch(e: CancellationException) { throw e }
+                                catch(e: Exception) { feedback = "Could not save target. Try again." }
+                                finally { saving = false }
+                            }
                         }
                     },
                     modifier = Modifier.fillMaxWidth()

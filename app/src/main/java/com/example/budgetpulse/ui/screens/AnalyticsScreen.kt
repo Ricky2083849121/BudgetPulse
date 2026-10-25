@@ -60,7 +60,7 @@ private data class ChartBucket(
     val expenses: Double
 )
 
-private val categoryColors = listOf(
+private val categoryColors: List<Color> @Composable get() = listOf(
     BudgetColors.mint,
     Color(0xFF328C86),
     Color(0xFF537C9E),
@@ -159,6 +159,7 @@ fun AnalyticsScreen(
         .mapValues { (_, records) -> records.sumOf { it.amount } }
         .toList()
         .sortedByDescending { it.second }
+    val chartColors = categoryColors
     val expenseTotal = spending.sumOf { it.second }
 
     BudgetPageScaffold(activePage = "Analytics", actions = actions) {
@@ -277,7 +278,7 @@ fun AnalyticsScreen(
                                     .coerceAtLeast(0f)
                                 if (arcSweep > 0f) {
                                     drawArc(
-                                        color = categoryColors[index % categoryColors.size],
+                                        color = chartColors[index % chartColors.size],
                                         startAngle = startAngle,
                                         sweepAngle = arcSweep,
                                         useCenter = false,
@@ -295,7 +296,7 @@ fun AnalyticsScreen(
                                 val percentage = (pair.second / expenseTotal * 100.0).toInt()
                                 Text(
                                     "● " + pair.first + " " + percentage + "%",
-                                    color = categoryColors[index % categoryColors.size],
+                                    color = chartColors[index % chartColors.size],
                                     fontSize = 12.sp
                                 )
                             }

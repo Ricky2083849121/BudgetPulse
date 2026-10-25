@@ -32,15 +32,15 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 object BudgetColors {
-    val background = Color(0xFF0C1414)
-    val card = Color(0xFF172222)
-    val elevated = Color(0xFF1D2B2A)
-    val teal = Color(0xFF19AD9D)
-    val mint = Color(0xFF4BDBC5)
-    val white = Color(0xFFF5F9F8)
-    val muted = Color(0xFFA5B7B4)
-    val border = Color(0xFF30413E)
-    val red = Color(0xFFFF9D99)
+    val background: Color @Composable get() = androidx.compose.material3.MaterialTheme.colorScheme.background
+    val card: Color @Composable get() = androidx.compose.material3.MaterialTheme.colorScheme.surface
+    val elevated: Color @Composable get() = androidx.compose.material3.MaterialTheme.colorScheme.surfaceVariant
+    val teal: Color @Composable get() = androidx.compose.material3.MaterialTheme.colorScheme.primary
+    val mint: Color @Composable get() = androidx.compose.material3.MaterialTheme.colorScheme.secondary
+    val white: Color @Composable get() = androidx.compose.material3.MaterialTheme.colorScheme.onSurface
+    val muted: Color @Composable get() = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant
+    val border: Color @Composable get() = androidx.compose.material3.MaterialTheme.colorScheme.outline
+    val red: Color @Composable get() = androidx.compose.material3.MaterialTheme.colorScheme.error
 }
 
 data class BudgetActions(

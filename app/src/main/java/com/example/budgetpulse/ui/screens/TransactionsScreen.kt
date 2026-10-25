@@ -183,7 +183,7 @@ private fun TransactionRow(
         Box(
             modifier = Modifier.size(44.dp)
                 .clip(RoundedCornerShape(13.dp))
-                .background(if (income) Color(0xFF23584D) else Color(0xFF283E39)),
+                .background(BudgetColors.elevated),
             contentAlignment = Alignment.Center
         ) {
             Text(symbol, color = BudgetColors.mint, fontSize = 21.sp)

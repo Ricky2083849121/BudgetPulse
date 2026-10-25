@@ -49,15 +49,15 @@ import java.util.Locale
 import kotlin.math.abs
 
 private object DashboardPalette {
-    val background = Color(0xFF0C1414)
-    val card = Color(0xFF172222)
-    val elevatedCard = Color(0xFF1C2A29)
-    val mint = Color(0xFF43D6BC)
-    val primary = Color(0xFF159F91)
-    val muted = Color(0xFF9BB0AD)
-    val white = Color(0xFFF6FAF8)
-    val border = Color(0xFF2A3A38)
-    val negative = Color(0xFFFFA39F)
+    val background: Color @Composable get() = com.example.budgetpulse.ui.components.BudgetColors.background
+    val card: Color @Composable get() = com.example.budgetpulse.ui.components.BudgetColors.card
+    val elevatedCard: Color @Composable get() = com.example.budgetpulse.ui.components.BudgetColors.elevated
+    val mint: Color @Composable get() = com.example.budgetpulse.ui.components.BudgetColors.mint
+    val primary: Color @Composable get() = com.example.budgetpulse.ui.components.BudgetColors.teal
+    val muted: Color @Composable get() = com.example.budgetpulse.ui.components.BudgetColors.muted
+    val white: Color @Composable get() = com.example.budgetpulse.ui.components.BudgetColors.white
+    val border: Color @Composable get() = com.example.budgetpulse.ui.components.BudgetColors.border
+    val negative: Color @Composable get() = com.example.budgetpulse.ui.components.BudgetColors.red
 }
 
 private data class BalanceOverview(
@@ -248,7 +248,7 @@ private fun DashboardHeader(onSettings: () -> Unit) {
             Spacer(Modifier.height(5.dp))
             Text("Welcome back", color = DashboardPalette.white,
                 fontSize = 24.sp, fontWeight = FontWeight.Bold)
-            Text("Here's your financial overview", color = DashboardPalette.muted, fontSize = 12.sp)
+            Text("Your financial overview · Ledger in USD", color = DashboardPalette.muted, fontSize = 12.sp)
         }
         Box(
             modifier = Modifier.size(43.dp).clip(CircleShape)
@@ -293,7 +293,7 @@ private fun BalanceCard(
 ) {
     Column(
         modifier = modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp))
-            .background(Brush.linearGradient(listOf(Color(0xFF1CBBA6), Color(0xFF08786E))))
+            .background(Brush.linearGradient(listOf(Color(0xFF08786E), Color(0xFF06594F))))
             .padding(22.dp)
     ) {
         Row(
@@ -328,14 +328,13 @@ private fun BalanceCard(
 
 @Composable
 private fun MonthlyGoalCard(monthlyNet: Double, modifier: Modifier = Modifier) {
-    // Only the comparison target is a placeholder; net cashflow comes from Room.
-    val previewTarget = 1000.0
-    val progress = (monthlyNet / previewTarget).toFloat().coerceIn(0f, 1f)
+    val target = com.example.budgetpulse.data.settings.LocalUserSettings.current.monthlyTarget
+    val progress = com.example.budgetpulse.domain.model.savingsProgress(monthlyNet, target)
     CardSurface(modifier) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(
                 Modifier.size(39.dp).clip(RoundedCornerShape(11.dp))
-                    .background(Color(0xFF244A44)),
+                    .background(DashboardPalette.elevatedCard),
                 contentAlignment = Alignment.Center
             ) { Text("◎", color = DashboardPalette.mint, fontSize = 24.sp) }
             Spacer(Modifier.width(12.dp))
@@ -351,7 +350,7 @@ private fun MonthlyGoalCard(monthlyNet: Double, modifier: Modifier = Modifier) {
             color = if (monthlyNet < 0.0) DashboardPalette.negative else DashboardPalette.white,
             fontWeight = FontWeight.Bold
         )
-        Text("Compared with " + money(previewTarget) + " demo goal",
+        Text("Compared with " + money(target) + " USD goal",
             color = DashboardPalette.muted, fontSize = 12.sp)
         Spacer(Modifier.height(13.dp))
         Box(
@@ -366,7 +365,7 @@ private fun MonthlyGoalCard(monthlyNet: Double, modifier: Modifier = Modifier) {
             )
         }
         Spacer(Modifier.height(8.dp))
-        Text("Example target · not linked to Settings yet",
+        Text("Monthly net income / saved USD target · " + (progress * 100).toInt() + "%",
             color = DashboardPalette.muted, fontSize = 11.sp)
     }
 }
@@ -409,7 +408,7 @@ private fun RecentTransactionList(recent: List<Transaction>) {
                     title = transaction.title,
                     description = transaction.category + " · " + date,
                     amount = (if (income) "+" else "-") + money(transaction.amount),
-                    iconBackground = if (income) Color(0xFF205A55) else Color(0xFF265D4A)
+                    iconBackground = DashboardPalette.elevatedCard
                 )
                 if (index < recent.lastIndex) TransactionDivider()
             }
