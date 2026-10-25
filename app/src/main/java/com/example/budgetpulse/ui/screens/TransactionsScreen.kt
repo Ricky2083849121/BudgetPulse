@@ -18,8 +18,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -30,6 +32,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.budgetpulse.data.repository.TransactionRepository
+import com.example.budgetpulse.domain.model.Transaction
+import com.example.budgetpulse.domain.model.TransactionType
 import com.example.budgetpulse.ui.components.BudgetActions
 import com.example.budgetpulse.ui.components.BudgetButton
 import com.example.budgetpulse.ui.components.BudgetCard
@@ -38,24 +43,46 @@ import com.example.budgetpulse.ui.components.BudgetColors
 import com.example.budgetpulse.ui.components.BudgetHeading
 import com.example.budgetpulse.ui.components.BudgetPageScaffold
 import com.example.budgetpulse.ui.components.BudgetTextField
-import com.example.budgetpulse.ui.components.DemoTransaction
-import com.example.budgetpulse.ui.components.demoTransactions
+import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.Date
 import java.util.Locale
+
+private fun sameCalendarDay(a: Calendar, b: Calendar): Boolean =
+    a.get(Calendar.YEAR) == b.get(Calendar.YEAR) &&
+        a.get(Calendar.DAY_OF_YEAR) == b.get(Calendar.DAY_OF_YEAR)
+
+private fun transactionGroup(timestamp: Long): String {
+    val today = Calendar.getInstance()
+    val record = Calendar.getInstance().apply { timeInMillis = timestamp }
+    if (sameCalendarDay(today, record)) return "Today"
+    today.add(Calendar.DAY_OF_YEAR, -1)
+    if (sameCalendarDay(today, record)) return "Yesterday"
+    return SimpleDateFormat("EEEE, MMM d, yyyy", Locale.US).format(Date(timestamp))
+}
+
+private fun formattedDate(timestamp: Long): String =
+    SimpleDateFormat("MMM d, yyyy", Locale.US).format(Date(timestamp))
 
 @Composable
 fun TransactionsScreen(
     onBack: () -> Unit,
     onAddTransaction: () -> Unit,
-    onEditTransaction: (Int) -> Unit,
-    actions: BudgetActions
+    onEditTransaction: (Long) -> Unit,
+    actions: BudgetActions,
+    repository: TransactionRepository
 ) {
     var query by rememberSaveable { mutableStateOf("") }
     var filter by rememberSaveable { mutableStateOf("All") }
 
-    val filtered = demoTransactions.filter { transaction ->
-        (filter == "All" || transaction.type == filter) &&
-            (transaction.title.contains(query, ignoreCase = true) ||
-                transaction.category.contains(query, ignoreCase = true))
+    // Room emits updated results whenever records change.
+    val transactionsFlow = remember(repository) { repository.observeAll() }
+    val transactions by transactionsFlow.collectAsState(initial = emptyList())
+
+    val filtered = transactions.filter { record ->
+        (filter == "All" || record.type.name.equals(filter, ignoreCase = true)) &&
+            (record.title.contains(query, ignoreCase = true) ||
+                record.category.contains(query, ignoreCase = true))
     }
 
     BudgetPageScaffold(activePage = "Transactions", actions = actions) {
@@ -73,7 +100,6 @@ fun TransactionsScreen(
                 }
                 BudgetButton("+ Add", onClick = onAddTransaction)
             }
-
             BudgetCard {
                 BudgetTextField(
                     label = "Search transactions",
@@ -91,22 +117,26 @@ fun TransactionsScreen(
                         )
                     }
                 }
-                Text("MAY ACTIVITY  ·  DEMO DATA", fontSize = 11.sp, color = BudgetColors.muted)
+                Text("SAVED TRANSACTIONS", fontSize = 11.sp, color = BudgetColors.mint)
                 Text(
-                    demoTransactions.size.toString() + " transactions",
+                    filtered.size.toString() + " transactions",
                     fontSize = 20.sp,
                     color = BudgetColors.white,
                     fontWeight = FontWeight.Bold
                 )
             }
 
-            val groups = filtered.groupBy { it.group }
-            if (groups.isEmpty()) {
+            if (filtered.isEmpty()) {
                 BudgetCard {
-                    Text("No transactions match your search.", color = BudgetColors.muted)
+                    Text(
+                        if (transactions.isEmpty()) "No transactions yet. Tap + Add to save your first one."
+                        else "No transactions match your search or filter.",
+                        color = BudgetColors.muted,
+                        fontSize = 13.sp
+                    )
                 }
             } else {
-                groups.forEach { (group, records) ->
+                filtered.groupBy { transactionGroup(it.date) }.forEach { (group, records) ->
                     Text(
                         group,
                         color = BudgetColors.muted,
@@ -114,10 +144,8 @@ fun TransactionsScreen(
                         fontWeight = FontWeight.Bold
                     )
                     BudgetCard {
-                        records.forEachIndexed { index, transaction ->
-                            TransactionRow(transaction) {
-                                onEditTransaction(transaction.id)
-                            }
+                        records.forEachIndexed { index, record ->
+                            TransactionRow(record) { onEditTransaction(record.id) }
                             if (index < records.lastIndex) {
                                 Box(
                                     Modifier.fillMaxWidth().height(1.dp)
@@ -135,7 +163,7 @@ fun TransactionsScreen(
 
 @Composable
 private fun TransactionRow(
-    transaction: DemoTransaction,
+    transaction: Transaction,
     onClick: () -> Unit
 ) {
     Row(
@@ -144,7 +172,7 @@ private fun TransactionRow(
             .padding(vertical = 7.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        val income = transaction.type == "Income"
+        val income = transaction.type == TransactionType.INCOME
         val symbol = when (transaction.category) {
             "Food" -> "◉"
             "Housing" -> "⌂"
@@ -170,8 +198,11 @@ private fun TransactionRow(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
-            Text(transaction.category + " · " + transaction.date,
-                color = BudgetColors.muted, fontSize = 11.sp)
+            Text(
+                transaction.category + " · " + formattedDate(transaction.date),
+                color = BudgetColors.muted,
+                fontSize = 11.sp
+            )
         }
         Text(
             (if (income) "+\$" else "-\$") +
