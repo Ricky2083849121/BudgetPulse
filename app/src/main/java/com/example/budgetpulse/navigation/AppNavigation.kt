@@ -90,7 +90,8 @@ fun AppNavigation() {
                 onAddTransaction = actions.add,
                 onAnalytics = actions.analytics,
                 onInsights = actions.insights,
-                onSettings = actions.settings
+                onSettings = actions.settings,
+                repository = repository
             )
         }
 
