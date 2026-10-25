@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
@@ -16,32 +15,67 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.budgetpulse.domain.model.Transaction
+import com.example.budgetpulse.domain.model.TransactionType
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.launch
 
+private fun formatTransactionDate(timestamp: Long): String =
+    SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date(timestamp))
+
+private fun parseTransactionDate(input: String): Long? {
+    if (!Regex("""\d{4}-\d{2}-\d{2}""").matches(input)) return null
+    return runCatching {
+        SimpleDateFormat("yyyy-MM-dd", Locale.US).apply {
+            isLenient = false
+        }.parse(input)?.time
+    }.getOrNull()
+}
+
+/**
+ * This form persists through TransactionRepository callbacks.
+ * New transactions use id=0; editing preserves the original Room id.
+ */
 @Composable
 fun TransactionForm(
     heading: String,
     onBack: () -> Unit,
     actions: BudgetActions,
-    initial: DemoTransaction? = null
+    onSave: suspend (Transaction) -> Unit,
+    initial: Transaction? = null,
+    onDelete: (suspend (Long) -> Unit)? = null
 ) {
-    var transactionType by rememberSaveable { mutableStateOf(initial?.type ?: "Expense") }
-    var amount by rememberSaveable { mutableStateOf(initial?.amount?.toString() ?: "") }
-    var title by rememberSaveable { mutableStateOf(initial?.title ?: "") }
-    var category by rememberSaveable { mutableStateOf(initial?.category ?: "Food") }
-    var date by rememberSaveable {
-        mutableStateOf(initial?.date ?: SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date()))
+    val scope = rememberCoroutineScope()
+    var transactionType by rememberSaveable(initial?.id) {
+        mutableStateOf(if (initial?.type == TransactionType.INCOME) "Income" else "Expense")
     }
-    var note by rememberSaveable { mutableStateOf(initial?.note ?: "") }
-    var feedback by rememberSaveable { mutableStateOf("") }
+    var amount by rememberSaveable(initial?.id) {
+        mutableStateOf(initial?.amount?.toString() ?: "")
+    }
+    var title by rememberSaveable(initial?.id) {
+        mutableStateOf(initial?.title ?: "")
+    }
+    var category by rememberSaveable(initial?.id) {
+        mutableStateOf(initial?.category ?: "Food")
+    }
+    var date by rememberSaveable(initial?.id) {
+        mutableStateOf(formatTransactionDate(initial?.date ?: System.currentTimeMillis()))
+    }
+    var note by rememberSaveable(initial?.id) {
+        mutableStateOf(initial?.note ?: "")
+    }
+    var feedback by rememberSaveable(initial?.id) { mutableStateOf("") }
+    var busy by rememberSaveable(initial?.id) { mutableStateOf(false) }
 
     BudgetPageScaffold(
         activePage = "Transactions",
@@ -52,14 +86,19 @@ fun TransactionForm(
             modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(17.dp)
         ) {
-            TextButton(onClick = onBack) {
+            TextButton(onClick = onBack, enabled = !busy) {
                 Text("←  Back to transactions", color = BudgetColors.mint)
             }
-            Text("NEW ENTRY / DEMO FORM", color = BudgetColors.mint,
-                fontSize = 11.sp, fontWeight = FontWeight.Bold)
+            Text(
+                if (initial == null) "NEW ENTRY" else "EDIT ENTRY",
+                color = BudgetColors.mint,
+                fontSize = 11.sp,
+                fontWeight = FontWeight.Bold
+            )
             BudgetHeading(
                 heading,
-                if (initial == null) "Record your income or expense" else "Update the selected transaction"
+                if (initial == null) "Record your income or expense"
+                else "Update the selected transaction"
             )
             BudgetCard {
                 Text("TRANSACTION TYPE", color = BudgetColors.muted, fontSize = 11.sp)
@@ -116,36 +155,69 @@ fun TransactionForm(
             }
 
             BudgetButton(
-                text = if (initial == null) "Save transaction" else "Save changes",
+                text = if (busy) "Saving..." else if (initial == null)
+                    "Save transaction" else "Save changes",
+                enabled = !busy,
                 onClick = {
-                    val valid = amount.toDoubleOrNull()?.let { it > 0.0 } == true &&
-                        title.isNotBlank() &&
-                        runCatching {
-                            SimpleDateFormat("yyyy-MM-dd", Locale.US).apply { isLenient = false }.parse(date)
-                        }.getOrNull() != null
-                    feedback = if (!valid) {
-                        "Enter a description, positive amount, and a date in YYYY-MM-DD format."
+                    val amountNumber = amount.toDoubleOrNull()
+                    val timestamp = parseTransactionDate(date)
+                    if (amountNumber == null || !amountNumber.isFinite() ||
+                        amountNumber <= 0.0 || title.isBlank() || timestamp == null
+                    ) {
+                        feedback = "Enter a description, positive amount, and valid date (YYYY-MM-DD)."
                     } else {
-                        "Preview only — connect Room to save this transaction."
+                        val transaction = Transaction(
+                            id = initial?.id ?: 0L,
+                            title = title.trim(),
+                            amount = amountNumber,
+                            type = if (transactionType == "Income")
+                                TransactionType.INCOME else TransactionType.EXPENSE,
+                            category = category,
+                            date = timestamp,
+                            note = note.trim()
+                        )
+                        busy = true
+                        feedback = ""
+                        scope.launch {
+                            try {
+                                onSave(transaction)
+                            } catch (error: CancellationException) {
+                                throw error
+                            } catch (error: Exception) {
+                                feedback = "Couldn't save the transaction. Please try again."
+                            } finally {
+                                busy = false
+                            }
+                        }
                     }
                 },
                 modifier = Modifier.fillMaxWidth()
             )
-            if (initial != null) {
-                TextButton(onClick = {
-                    feedback = "Preview only — connect Room before deleting records."
-                }) {
+            if (initial != null && onDelete != null) {
+                TextButton(
+                    enabled = !busy,
+                    onClick = {
+                        busy = true
+                        feedback = ""
+                        scope.launch {
+                            try {
+                                onDelete(initial.id)
+                            } catch (error: CancellationException) {
+                                throw error
+                            } catch (error: Exception) {
+                                feedback = "Couldn't delete the transaction. Please try again."
+                            } finally {
+                                busy = false
+                            }
+                        }
+                    }
+                ) {
                     Text("Delete transaction", color = BudgetColors.red)
                 }
             }
             if (feedback.isNotEmpty()) {
-                Text(feedback, color = BudgetColors.mint, fontSize = 13.sp)
+                Text(feedback, color = BudgetColors.red, fontSize = 13.sp)
             }
-            Text(
-                "This form is UI-only for now. Nothing is saved or deleted.",
-                color = BudgetColors.muted,
-                fontSize = 11.sp
-            )
             Spacer(Modifier.height(8.dp))
         }
     }
