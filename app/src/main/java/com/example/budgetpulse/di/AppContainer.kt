@@ -1,16 +1,20 @@
 package com.example.budgetpulse.di
 
 import android.content.Context
+import com.example.budgetpulse.BuildConfig
 import com.example.budgetpulse.data.local.db.BudgetPulseDatabase
+import com.example.budgetpulse.data.network.createGroqApi
+import com.example.budgetpulse.data.repository.ChatRepository
+import com.example.budgetpulse.data.repository.GroqChatRepository
 import com.example.budgetpulse.data.repository.OfflineTransactionRepository
 import com.example.budgetpulse.data.repository.TransactionRepository
 
 /**
  * Manual dependency injection: one place that creates the app's main objects.
- * Later we will add the DataStore and the chat (network) repository here.
  */
 interface AppContainer {
     val transactionRepository: TransactionRepository
+    val chatRepository: ChatRepository
 }
 
 class DefaultAppContainer(private val context: Context) : AppContainer {
@@ -22,5 +26,12 @@ class DefaultAppContainer(private val context: Context) : AppContainer {
 
     override val transactionRepository: TransactionRepository by lazy {
         OfflineTransactionRepository(database.transactionDao())
+    }
+
+    override val chatRepository: ChatRepository by lazy {
+        GroqChatRepository(
+            api = createGroqApi(BuildConfig.GROQ_API_KEY),
+            hasApiKey = BuildConfig.GROQ_API_KEY.isNotBlank()
+        )
     }
 }

@@ -67,6 +67,9 @@ fun InsightsScreen(onBack: () -> Unit, actions: BudgetActions, model: InsightsVi
                 Text("Daily reference information; bank rates and fees may differ. This summary does not convert your USD ledger or savings target.", color = BudgetColors.muted)
                 BudgetButton(if (state.loading) "Loading…" else "Refresh rate", { model.refresh() }, enabled = !state.loading)
             }
+
+            ChatCard()
+
             BudgetCard {
                 Text("Build a savings habit", color = BudgetColors.white, fontSize = 20.sp)
                 SubcomposeAsyncImage(model = imageRequest, contentDescription = "Coins and a growing savings plant",
