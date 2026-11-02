@@ -1,17 +1,33 @@
 package com.example.budgetpulse.navigation
 
+import android.util.Log
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import com.example.budgetpulse.BudgetPulseApp
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.example.budgetpulse.BudgetPulseApp
 import com.example.budgetpulse.ui.components.BudgetActions
 import com.example.budgetpulse.ui.screens.AddTransactionScreen
 import com.example.budgetpulse.ui.screens.AnalyticsScreen
+import com.example.budgetpulse.ui.screens.AuthViewModel
 import com.example.budgetpulse.ui.screens.DashboardScreen
 import com.example.budgetpulse.ui.screens.EditTransactionScreen
 import com.example.budgetpulse.ui.screens.InsightsScreen
@@ -34,11 +50,45 @@ object Routes {
     fun editTransaction(id: Long): String = "edit_transaction/" + id
 }
 
+/**
+ * Picks the first screen from the saved login state:
+ * logged in -> Dashboard, logged out -> Login (Part 2c).
+ */
 @Composable
 fun AppNavigation() {
+    val authModel: AuthViewModel = viewModel(factory = AuthViewModel.Factory)
+
+    // Decided once, then kept (also after rotating the phone).
+    var startRoute by rememberSaveable { mutableStateOf<String?>(null) }
+    LaunchedEffect(Unit) {
+        if (startRoute == null) {
+            startRoute = if (authModel.isLoggedIn()) Routes.DASHBOARD else Routes.LOGIN
+            Log.d("AppNavigation", "Start screen: $startRoute")
+        }
+    }
+
+    val start = startRoute
+    if (start == null) {
+        // Shown for a moment while we read the saved login state.
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            CircularProgressIndicator(
+                modifier = Modifier.semantics { contentDescription = "Loading" }
+            )
+        }
+    } else {
+        AppNavGraph(startDestination = start, authModel = authModel)
+    }
+}
+
+@Composable
+private fun AppNavGraph(
+    startDestination: String,
+    authModel: AuthViewModel
+) {
     val navController = rememberNavController()
     val application = LocalContext.current.applicationContext as BudgetPulseApp
     val repository = remember(application) { application.container.transactionRepository }
+    val authState by authModel.state.collectAsStateWithLifecycle()
 
     // Shared tab actions for the phone bottom navigation and tablet sidebar.
     fun openTab(route: String) {
@@ -58,29 +108,42 @@ fun AppNavigation() {
         add = { navController.navigate(Routes.ADD_TRANSACTION) }
     )
 
+    // After a good login or sign up: go to the Dashboard and remove Login from "Back".
+    fun goToDashboard() {
+        navController.navigate(Routes.DASHBOARD) {
+            popUpTo(Routes.LOGIN) { inclusive = true }
+        }
+    }
+
     NavHost(
         navController = navController,
-        startDestination = Routes.LOGIN
+        startDestination = startDestination
     ) {
         composable(Routes.LOGIN) {
             LoginScreen(
-                onLogin = {
-                    navController.navigate(Routes.DASHBOARD) {
-                        popUpTo(Routes.LOGIN) { inclusive = true }
-                    }
+                onLogin = { email, password ->
+                    authModel.login(email, password) { goToDashboard() }
                 },
-                onSignUp = { navController.navigate(Routes.SIGN_UP) }
+                onSignUp = {
+                    authModel.clearError()
+                    navController.navigate(Routes.SIGN_UP)
+                },
+                busy = authState.busy,
+                error = authState.error
             )
         }
 
         composable(Routes.SIGN_UP) {
             SignUpScreen(
-                onCreateAccount = {
-                    navController.navigate(Routes.DASHBOARD) {
-                        popUpTo(Routes.LOGIN) { inclusive = true }
-                    }
+                onCreateAccount = { name, email, password ->
+                    authModel.register(name, email, password) { goToDashboard() }
                 },
-                onBackToLogin = { navController.popBackStack() }
+                onBackToLogin = {
+                    authModel.clearError()
+                    navController.popBackStack()
+                },
+                busy = authState.busy,
+                error = authState.error
             )
         }
 
@@ -141,6 +204,8 @@ fun AppNavigation() {
                 onBack = actions.dashboard,
                 actions = actions,
                 onLogout = {
+                    // Forget the login first, then clear the whole back stack.
+                    authModel.logout()
                     navController.navigate(Routes.LOGIN) {
                         popUpTo(navController.graph.id) { inclusive = true }
                     }

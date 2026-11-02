@@ -2,6 +2,7 @@ package com.example.budgetpulse.di
 
 import android.content.Context
 import com.example.budgetpulse.BuildConfig
+import com.example.budgetpulse.data.auth.AuthStore
 import com.example.budgetpulse.data.local.db.BudgetPulseDatabase
 import com.example.budgetpulse.data.network.createGroqApi
 import com.example.budgetpulse.data.repository.ChatRepository
@@ -15,6 +16,7 @@ import com.example.budgetpulse.data.repository.TransactionRepository
 interface AppContainer {
     val transactionRepository: TransactionRepository
     val chatRepository: ChatRepository
+    val authStore: AuthStore
 }
 
 class DefaultAppContainer(private val context: Context) : AppContainer {
@@ -33,5 +35,9 @@ class DefaultAppContainer(private val context: Context) : AppContainer {
             api = createGroqApi(BuildConfig.GROQ_API_KEY),
             hasApiKey = BuildConfig.GROQ_API_KEY.isNotBlank()
         )
+    }
+
+    override val authStore: AuthStore by lazy {
+        AuthStore(context)
     }
 }

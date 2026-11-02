@@ -9,6 +9,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.example.budgetpulse.ui.components.AuthColors
@@ -16,11 +17,14 @@ import com.example.budgetpulse.ui.components.AuthFooter
 import com.example.budgetpulse.ui.components.AuthPrimaryButton
 import com.example.budgetpulse.ui.components.AuthScreenFrame
 import com.example.budgetpulse.ui.components.AuthTextField
+import com.example.budgetpulse.ui.components.BudgetColors
 
 @Composable
 fun SignUpScreen(
-    onCreateAccount: () -> Unit,
-    onBackToLogin: () -> Unit
+    onCreateAccount: (name: String, email: String, password: String) -> Unit,
+    onBackToLogin: () -> Unit,
+    busy: Boolean = false,
+    error: String? = null
 ) {
     var fullName by rememberSaveable { mutableStateOf("") }
     var email by rememberSaveable { mutableStateOf("") }
@@ -32,7 +36,8 @@ fun SignUpScreen(
         email.isNotBlank() &&
         password.isNotBlank() &&
         confirmPassword.isNotBlank() &&
-        passwordsMatch
+        passwordsMatch &&
+        !busy
 
     AuthScreenFrame(
         title = "Create account",
@@ -75,13 +80,17 @@ fun SignUpScreen(
             Spacer(modifier = Modifier.height(8.dp))
             Text("Passwords don't match", color = AuthColors.MutedText)
         }
+
+        if (error != null) {
+            Spacer(modifier = Modifier.height(12.dp))
+            Text(error, color = BudgetColors.red, modifier = Modifier.testTag("auth_error"))
+        }
         Spacer(modifier = Modifier.height(24.dp))
 
-        // UI-only account flow until actual authentication is added.
         AuthPrimaryButton(
-            text = "Sign Up",
+            text = if (busy) "Creating account…" else "Sign Up",
             enabled = canContinue,
-            onClick = onCreateAccount
+            onClick = { onCreateAccount(fullName, email, password) }
         )
         Spacer(modifier = Modifier.height(16.dp))
         AuthFooter(

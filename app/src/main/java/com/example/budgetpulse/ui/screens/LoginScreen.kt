@@ -8,19 +8,22 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.example.budgetpulse.ui.components.AuthFooter
 import com.example.budgetpulse.ui.components.AuthPrimaryButton
 import com.example.budgetpulse.ui.components.AuthScreenFrame
 import com.example.budgetpulse.ui.components.AuthTextField
+import com.example.budgetpulse.ui.components.BudgetColors
 
 @Composable
 fun LoginScreen(
-    onLogin: () -> Unit,
-    onSignUp: () -> Unit
+    onLogin: (email: String, password: String) -> Unit,
+    onSignUp: () -> Unit,
+    busy: Boolean = false,
+    error: String? = null
 ) {
     var email by rememberSaveable { mutableStateOf("") }
     var password by rememberSaveable { mutableStateOf("") }
@@ -39,7 +42,7 @@ fun LoginScreen(
             placeholder = "Enter your email",
             keyboardType = KeyboardType.Email
         )
-        Spacer(modifier = androidx.compose.ui.Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(16.dp))
         AuthTextField(
             label = "Password",
             value = password,
@@ -47,15 +50,19 @@ fun LoginScreen(
             placeholder = "Enter your password",
             isPassword = true
         )
-        Spacer(modifier = androidx.compose.ui.Modifier.height(24.dp))
 
-        // UI-only sign in for now: real authentication has not been implemented.
+        if (error != null) {
+            Spacer(modifier = Modifier.height(12.dp))
+            Text(error, color = BudgetColors.red, modifier = Modifier.testTag("auth_error"))
+        }
+        Spacer(modifier = Modifier.height(24.dp))
+
         AuthPrimaryButton(
-            text = "Login",
-            enabled = email.isNotBlank() && password.isNotBlank(),
-            onClick = onLogin
+            text = if (busy) "Signing in…" else "Login",
+            enabled = email.isNotBlank() && password.isNotBlank() && !busy,
+            onClick = { onLogin(email, password) }
         )
-        Spacer(modifier = androidx.compose.ui.Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(16.dp))
         AuthFooter(
             question = "New to BudgetPulse?",
             actionText = "Create account",
