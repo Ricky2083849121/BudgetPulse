@@ -29,6 +29,7 @@ import com.example.budgetpulse.ui.components.BudgetColors
 import com.example.budgetpulse.ui.components.BudgetHeading
 import com.example.budgetpulse.ui.components.BudgetPageScaffold
 import com.example.budgetpulse.ui.components.BudgetTextField
+import com.example.budgetpulse.BudgetPulseApp
 
 @Composable
 fun SettingsScreen(
@@ -38,7 +39,7 @@ fun SettingsScreen(
 ) {
     val settings = LocalUserSettings.current
     val context = LocalContext.current
-    val store = remember { SettingsStore(context) }
+    val store = remember { (context.applicationContext as BudgetPulseApp).container.settingsStore }
     val scope = rememberCoroutineScope()
     var savingsTarget by rememberSaveable(settings.monthlyTarget) { mutableStateOf(settings.monthlyTarget.toString()) }
     var saving by remember { mutableStateOf(false) }

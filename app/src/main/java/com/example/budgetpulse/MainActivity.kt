@@ -19,7 +19,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            val store = remember { SettingsStore(applicationContext) }
+            val store = remember { (application as BudgetPulseApp).container.settingsStore }
             val settings by store.settings.collectAsStateWithLifecycle(initialValue = UserSettings())
             val dark = when(settings.theme) { "Dark" -> true; "Light" -> false; else -> isSystemInDarkTheme() }
             SideEffect {
