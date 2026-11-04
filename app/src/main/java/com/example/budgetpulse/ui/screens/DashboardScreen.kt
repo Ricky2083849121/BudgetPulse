@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.sp
 import com.example.budgetpulse.data.repository.TransactionRepository
 import com.example.budgetpulse.domain.model.Transaction
 import com.example.budgetpulse.domain.model.TransactionType
+import com.example.budgetpulse.domain.usecase.totalsForPeriod
 import com.example.budgetpulse.ui.components.SideNavigation
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -70,45 +71,13 @@ private fun money(amount: Double): String =
     (if (amount < 0.0) "-\$" else "\$") +
         String.format(Locale.US, "%,.2f", abs(amount))
 
-/** Calendar-day boundaries use the device's local time zone; the week starts Monday. */
-private fun periodBounds(period: String, nowMillis: Long): Pair<Long, Long> {
-    val start = Calendar.getInstance().apply {
-        timeInMillis = nowMillis
-        when (period) {
-            "Weekly" -> {
-                val daysSinceMonday =
-                    (get(Calendar.DAY_OF_WEEK) - Calendar.MONDAY + 7) % 7
-                add(Calendar.DAY_OF_YEAR, -daysSinceMonday)
-            }
-            "Monthly" -> set(Calendar.DAY_OF_MONTH, 1)
-        }
-        set(Calendar.HOUR_OF_DAY, 0)
-        set(Calendar.MINUTE, 0)
-        set(Calendar.SECOND, 0)
-        set(Calendar.MILLISECOND, 0)
-    }
-    val end = (start.clone() as Calendar).apply {
-        when (period) {
-            "Daily" -> add(Calendar.DAY_OF_YEAR, 1)
-            "Weekly" -> add(Calendar.DAY_OF_YEAR, 7)
-            else -> add(Calendar.MONTH, 1)
-        }
-    }
-    return start.timeInMillis to end.timeInMillis
-}
-
 private fun overviewFor(
     records: List<Transaction>,
     period: String,
     nowMillis: Long
 ): BalanceOverview {
-    val (start, end) = periodBounds(period, nowMillis)
-    val recordsInPeriod = records.filter { it.date >= start && it.date < end }
-    val income = recordsInPeriod.filter { it.type == TransactionType.INCOME }
-        .sumOf { it.amount }
-    val expenses = recordsInPeriod.filter { it.type == TransactionType.EXPENSE }
-        .sumOf { it.amount }
-    return BalanceOverview(income - expenses, income, expenses)
+    val totals = totalsForPeriod(records, period, nowMillis)
+    return BalanceOverview(totals.net, totals.income, totals.expenses)
 }
 
 @Composable

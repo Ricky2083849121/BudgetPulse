@@ -41,18 +41,15 @@ import com.example.budgetpulse.ui.components.BudgetChip
 import com.example.budgetpulse.ui.components.BudgetColors
 import com.example.budgetpulse.ui.components.BudgetHeading
 import com.example.budgetpulse.ui.components.BudgetPageScaffold
+import com.example.budgetpulse.domain.usecase.bucketTotals
+import com.example.budgetpulse.domain.usecase.spendingByCategory
+import com.example.budgetpulse.domain.usecase.totalsOf
+import com.example.budgetpulse.domain.usecase.transactionsInPeriod
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 import kotlin.math.abs
-
-private data class AnalyticsTotals(
-    val income: Double,
-    val expenses: Double
-) {
-    val net: Double get() = income - expenses
-}
 
 private data class ChartBucket(
     val label: String,
@@ -72,70 +69,18 @@ private fun formatAmount(value: Double): String =
     (if (value < 0.0) "-\$" else "\$") +
         String.format(Locale.US, "%,.2f", abs(value))
 
-private fun periodStart(period: String, millis: Long): Calendar =
-    Calendar.getInstance().apply {
-        timeInMillis = millis
-        when (period) {
-            "Weekly" -> {
-                val daysSinceMonday =
-                    (get(Calendar.DAY_OF_WEEK) - Calendar.MONDAY + 7) % 7
-                add(Calendar.DAY_OF_YEAR, -daysSinceMonday)
-            }
-            "Monthly" -> set(Calendar.DAY_OF_MONTH, 1)
-        }
-        set(Calendar.HOUR_OF_DAY, 0)
-        set(Calendar.MINUTE, 0)
-        set(Calendar.SECOND, 0)
-        set(Calendar.MILLISECOND, 0)
-    }
-
-private fun advancePeriod(calendar: Calendar, period: String, count: Int) {
-    when (period) {
-        "Daily" -> calendar.add(Calendar.DAY_OF_YEAR, count)
-        "Weekly" -> calendar.add(Calendar.DAY_OF_YEAR, 7 * count)
-        else -> calendar.add(Calendar.MONTH, count)
-    }
-}
-
-/** Dates are stored as epoch milliseconds; filter using local calendar boundaries. */
-private fun recordsInPeriod(
-    records: List<Transaction>,
-    period: String,
-    now: Long
-): List<Transaction> {
-    val start = periodStart(period, now)
-    val end = start.clone() as Calendar
-    advancePeriod(end, period, 1)
-    return records.filter { it.date >= start.timeInMillis && it.date < end.timeInMillis }
-}
-
-private fun sumTransactions(records: List<Transaction>): AnalyticsTotals =
-    AnalyticsTotals(
-        income = records.filter { it.type == TransactionType.INCOME }.sumOf { it.amount },
-        expenses = records.filter { it.type == TransactionType.EXPENSE }.sumOf { it.amount }
-    )
-
 /** Six historical buckets including the current day/week/month, not dummy chart heights. */
 private fun chartBuckets(records: List<Transaction>, period: String, now: Long): List<ChartBucket> {
-    val currentStart = periodStart(period, now)
     val labelFormat = when (period) {
         "Daily" -> SimpleDateFormat("EEE", Locale.US)
         "Weekly" -> SimpleDateFormat("MMM d", Locale.US)
         else -> SimpleDateFormat("MMM", Locale.US)
     }
-    return (5 downTo 0).map { periodsAgo ->
-        val start = currentStart.clone() as Calendar
-        advancePeriod(start, period, -periodsAgo)
-        val end = start.clone() as Calendar
-        advancePeriod(end, period, 1)
-        val bucketRecords = records.filter {
-            it.date >= start.timeInMillis && it.date < end.timeInMillis
-        }
-        val totals = sumTransactions(bucketRecords)
+    return bucketTotals(records, period, now).map { bucket ->
         ChartBucket(
-            label = labelFormat.format(Date(start.timeInMillis)),
-            income = totals.income,
-            expenses = totals.expenses
+            label = labelFormat.format(Date(bucket.startMillis)),
+            income = bucket.income,
+            expenses = bucket.expenses
         )
     }
 }
@@ -150,17 +95,12 @@ fun AnalyticsScreen(
     val transactionFlow = remember(repository) { repository.observeAll() }
     val transactions by transactionFlow.collectAsState(initial = emptyList())
     val now = System.currentTimeMillis()
-    val currentRecords = recordsInPeriod(transactions, period, now)
-    val totals = sumTransactions(currentRecords)
+    val currentRecords = transactionsInPeriod(transactions, period, now)
+    val totals = totalsOf(currentRecords)
     val buckets = chartBuckets(transactions, period, now)
-    val spending = currentRecords
-        .filter { it.type == TransactionType.EXPENSE }
-        .groupBy { it.category }
-        .mapValues { (_, records) -> records.sumOf { it.amount } }
-        .toList()
-        .sortedByDescending { it.second }
+    val spending = spendingByCategory(currentRecords)
     val chartColors = categoryColors
-    val expenseTotal = spending.sumOf { it.second }
+    val expenseTotal = spending.sumOf { it.amount }
 
     BudgetPageScaffold(activePage = "Analytics", actions = actions) {
         Column(
@@ -272,8 +212,8 @@ fun AnalyticsScreen(
                     ) {
                         Canvas(modifier = Modifier.size(125.dp)) {
                             var startAngle = -90f
-                            spending.forEachIndexed { index, pair ->
-                                val sweep = (pair.second / expenseTotal * 360.0).toFloat()
+                            spending.forEachIndexed { index, item ->
+                                val sweep = (item.amount / expenseTotal * 360.0).toFloat()
                                 val arcSweep = (sweep - if (spending.size == 1) 0f else 2f)
                                     .coerceAtLeast(0f)
                                 if (arcSweep > 0f) {
@@ -292,10 +232,9 @@ fun AnalyticsScreen(
                             modifier = Modifier.weight(1f),
                             verticalArrangement = Arrangement.spacedBy(9.dp)
                         ) {
-                            spending.forEachIndexed { index, pair ->
-                                val percentage = (pair.second / expenseTotal * 100.0).toInt()
+                            spending.forEachIndexed { index, item ->
                                 Text(
-                                    "● " + pair.first + " " + percentage + "%",
+                                    "● " + item.category + " " + item.percent + "%",
                                     color = chartColors[index % chartColors.size],
                                     fontSize = 12.sp
                                 )
