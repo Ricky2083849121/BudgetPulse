@@ -16,11 +16,11 @@ abstract class BudgetPulseDatabase : RoomDatabase() {
 
     companion object {
         // The AppContainer (step 2) will call this once and keep the result.
-        fun build(context: Context): BudgetPulseDatabase =
+        fun build(context: Context, fileName: String = "budgetpulse.db"): BudgetPulseDatabase =
             Room.databaseBuilder(
                 context.applicationContext,
                 BudgetPulseDatabase::class.java,
-                "budgetpulse.db"
+                fileName
             ).build()
     }
 }
