@@ -1,5 +1,7 @@
 package com.example.budgetpulse.ui.screens
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -23,6 +25,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -299,6 +302,14 @@ private fun BalanceCard(
 private fun MonthlyGoalCard(monthlyNet: Double, modifier: Modifier = Modifier) {
     val target = com.example.budgetpulse.data.settings.LocalUserSettings.current.monthlyTarget
     val progress = com.example.budgetpulse.domain.model.savingsProgress(monthlyNet, target)
+    // Start at 0 when the Dashboard opens, then fill the bar smoothly.
+    val animatedProgress = remember { Animatable(0f) }
+    LaunchedEffect(progress) {
+        animatedProgress.animateTo(
+            targetValue = progress,
+            animationSpec = tween(durationMillis = 1200)
+        )
+    }
     CardSurface(modifier) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(
@@ -328,13 +339,13 @@ private fun MonthlyGoalCard(monthlyNet: Double, modifier: Modifier = Modifier) {
                 .background(DashboardPalette.border)
         ) {
             Box(
-                Modifier.fillMaxWidth(progress).fillMaxHeight()
+                Modifier.fillMaxWidth(animatedProgress.value).fillMaxHeight()
                     .clip(RoundedCornerShape(7.dp))
                     .background(DashboardPalette.mint)
             )
         }
         Spacer(Modifier.height(8.dp))
-        Text("Monthly net income / saved USD target · " + (progress * 100).toInt() + "%",
+        Text("Monthly net income / saved USD target · " + (animatedProgress.value * 100).toInt() + "%",
             color = DashboardPalette.muted, fontSize = 11.sp)
     }
 }

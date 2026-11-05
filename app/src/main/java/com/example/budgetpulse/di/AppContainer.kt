@@ -4,6 +4,7 @@ import android.content.Context
 import com.example.budgetpulse.BuildConfig
 import com.example.budgetpulse.data.auth.AuthStore
 import com.example.budgetpulse.data.local.db.BudgetPulseDatabase
+import com.example.budgetpulse.data.local.db.accountDatabaseNameFor
 import com.example.budgetpulse.data.network.createExchangeApi
 import com.example.budgetpulse.data.network.createGroqApi
 import com.example.budgetpulse.data.repository.ChatRepository
@@ -20,6 +21,7 @@ import com.example.budgetpulse.data.settings.SettingsStore
  */
 interface AppContainer {
     val transactionRepository: TransactionRepository
+    fun transactionRepositoryFor(email: String): TransactionRepository
     val chatRepository: ChatRepository
     val exchangeRepository: ExchangeRepository
     val authStore: AuthStore
@@ -35,6 +37,17 @@ class DefaultAppContainer(private val context: Context) : AppContainer {
 
     override val transactionRepository: TransactionRepository by lazy {
         OfflineTransactionRepository(database.transactionDao())
+    }
+
+    // Each local account gets its own Room file. The original budgetpulse.db is kept.
+    private val accountRepositories = mutableMapOf<String, TransactionRepository>()
+
+    override fun transactionRepositoryFor(email: String): TransactionRepository {
+        val fileName = accountDatabaseNameFor(email)
+        return accountRepositories.getOrPut(fileName) {
+            val accountDatabase = BudgetPulseDatabase.build(context, fileName)
+            OfflineTransactionRepository(accountDatabase.transactionDao())
+        }
     }
 
     override val chatRepository: ChatRepository by lazy {

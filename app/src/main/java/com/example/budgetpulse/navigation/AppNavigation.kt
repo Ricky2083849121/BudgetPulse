@@ -24,6 +24,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.budgetpulse.BudgetPulseApp
+import com.example.budgetpulse.data.auth.AuthState
 import com.example.budgetpulse.ui.components.BudgetActions
 import com.example.budgetpulse.ui.screens.AddTransactionScreen
 import com.example.budgetpulse.ui.screens.AnalyticsScreen
@@ -87,8 +88,15 @@ private fun AppNavGraph(
 ) {
     val navController = rememberNavController()
     val application = LocalContext.current.applicationContext as BudgetPulseApp
-    val repository = remember(application) { application.container.transactionRepository }
     val authState by authModel.state.collectAsStateWithLifecycle()
+    val account by application.container.authStore.authState.collectAsStateWithLifecycle(
+        initialValue = AuthState()
+    )
+    // Separate Room data for every account. A signed-out session uses an empty database.
+    val accountEmail = if (account.loggedIn) account.email else "signed-out"
+    val repository = remember(application, accountEmail) {
+        application.container.transactionRepositoryFor(accountEmail)
+    }
 
     // Shared tab actions for the phone bottom navigation and tablet sidebar.
     fun openTab(route: String) {
