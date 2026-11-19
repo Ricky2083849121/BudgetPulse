@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -19,6 +20,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -56,6 +58,7 @@ fun TransactionForm(
     onDelete: (suspend (Long) -> Unit)? = null
 ) {
     val scope = rememberCoroutineScope()
+    var confirmDelete by rememberSaveable { mutableStateOf(false) }
     var transactionType by rememberSaveable(initial?.id) {
         mutableStateOf(if (initial?.type == TransactionType.INCOME) "Income" else "Expense")
     }
@@ -196,23 +199,49 @@ fun TransactionForm(
             if (initial != null && onDelete != null) {
                 TextButton(
                     enabled = !busy,
-                    onClick = {
-                        busy = true
-                        feedback = ""
-                        scope.launch {
-                            try {
-                                onDelete(initial.id)
-                            } catch (error: CancellationException) {
-                                throw error
-                            } catch (error: Exception) {
-                                feedback = "Couldn't delete the transaction. Please try again."
-                            } finally {
-                                busy = false
-                            }
-                        }
-                    }
+                    onClick = { confirmDelete = true },
+                    modifier = Modifier.testTag("delete_transaction")
                 ) {
                     Text("Delete transaction", color = BudgetColors.red)
+                }
+                // Ask first, so one wrong tap cannot remove a transaction for good.
+                if (confirmDelete) {
+                    AlertDialog(
+                        onDismissRequest = { confirmDelete = false },
+                        title = { Text("Delete this transaction?") },
+                        text = { Text("\"" + initial.title + "\" will be removed. This can't be undone.") },
+                        confirmButton = {
+                            TextButton(
+                                onClick = {
+                                    confirmDelete = false
+                                    busy = true
+                                    feedback = ""
+                                    scope.launch {
+                                        try {
+                                            onDelete(initial.id)
+                                        } catch (error: CancellationException) {
+                                            throw error
+                                        } catch (error: Exception) {
+                                            feedback = "Couldn't delete the transaction. Please try again."
+                                        } finally {
+                                            busy = false
+                                        }
+                                    }
+                                },
+                                modifier = Modifier.testTag("confirm_delete")
+                            ) {
+                                Text("Delete", color = BudgetColors.red)
+                            }
+                        },
+                        dismissButton = {
+                            TextButton(
+                                onClick = { confirmDelete = false },
+                                modifier = Modifier.testTag("cancel_delete")
+                            ) {
+                                Text("Cancel")
+                            }
+                        }
+                    )
                 }
             }
             if (feedback.isNotEmpty()) {

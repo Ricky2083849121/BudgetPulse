@@ -29,7 +29,9 @@ import com.example.budgetpulse.ui.components.BudgetColors
 import com.example.budgetpulse.ui.components.BudgetHeading
 import com.example.budgetpulse.ui.components.BudgetPageScaffold
 import com.example.budgetpulse.ui.components.BudgetTextField
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.budgetpulse.BudgetPulseApp
+import com.example.budgetpulse.data.auth.AuthState
 
 @Composable
 fun SettingsScreen(
@@ -40,6 +42,8 @@ fun SettingsScreen(
     val settings = LocalUserSettings.current
     val context = LocalContext.current
     val store = remember { (context.applicationContext as BudgetPulseApp).container.settingsStore }
+    val account by (context.applicationContext as BudgetPulseApp).container.authStore.authState
+        .collectAsStateWithLifecycle(initialValue = AuthState())
     val scope = rememberCoroutineScope()
     var savingsTarget by rememberSaveable(settings.monthlyTarget) { mutableStateOf(settings.monthlyTarget.toString()) }
     var saving by remember { mutableStateOf(false) }
@@ -124,8 +128,13 @@ fun SettingsScreen(
             BudgetCard {
                 Text("Account", color = BudgetColors.white,
                     fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                Text("You're currently using a UI demo.",
-                    color = BudgetColors.muted, fontSize = 13.sp)
+                Text(
+                    if (account.loggedIn) "Signed in as " + account.name + " (" + account.email + ")"
+                    else "Not signed in",
+                    color = BudgetColors.muted, fontSize = 13.sp
+                )
+                Text("Your account and transactions are saved on this phone only.",
+                    color = BudgetColors.muted, fontSize = 12.sp)
                 TextButton(onClick = onLogout) {
                     Text("Log out", color = BudgetColors.red,
                         fontWeight = FontWeight.SemiBold)
