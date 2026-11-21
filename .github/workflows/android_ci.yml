@@ -41,7 +41,7 @@ jobs:
           java-version: "25"
 
       - name: Set up the Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
 
       - name: Set up Gradle (with caching)
         uses: gradle/actions/setup-gradle@v6
@@ -99,7 +99,7 @@ jobs:
           java-version: "25"
 
       - name: Set up the Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
 
       - name: Set up Gradle (with caching)
         uses: gradle/actions/setup-gradle@v6
