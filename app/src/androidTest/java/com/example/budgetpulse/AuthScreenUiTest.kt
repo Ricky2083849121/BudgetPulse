@@ -12,6 +12,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.example.budgetpulse.ui.screens.LoginScreen
@@ -50,7 +51,7 @@ class AuthScreenUiTest {
 
         composeRule.onNodeWithText("Sign in to take control of your finances")
             .assertIsDisplayed()
-        composeRule.onNodeWithText("Create account").performClick()
+        composeRule.onNodeWithText("Create account").performScrollTo().performClick()
         composeRule.onNodeWithText("Start your journey to better money habits")
             .assertIsDisplayed()
     }
@@ -102,6 +103,7 @@ class AuthScreenUiTest {
             .performTextInput("Pass1234")
         composeRule.onAllNodesWithText("Login")[1]
             .assertIsEnabled()
+            .performScrollTo()
             .performClick()
 
         composeRule.runOnIdle {
@@ -125,7 +127,9 @@ class AuthScreenUiTest {
         fields[2].performTextInput("Pass1234")
         fields[3].performTextInput("Another1234")
 
+        // The screen scrolls, and on a small emulator the message sits below the fold.
         composeRule.onNodeWithText("Passwords don't match")
+            .performScrollTo()
             .assertIsDisplayed()
         // The first "Sign Up" is the tab; the second is the main button.
         composeRule.onAllNodesWithText("Sign Up")[1].assertIsNotEnabled()
