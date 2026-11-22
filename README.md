@@ -4,7 +4,7 @@ BudgetPulse is an Android app (Kotlin + Jetpack Compose) that helps you track
 income and expenses, see daily / weekly / monthly summaries, and get budgeting
 tips from an online AI model.
 
-Team: _(add your names here)_
+Team: Yang Rui Qi & Jeremy Yap Keng Yeung
 
 ## What the app does
 
