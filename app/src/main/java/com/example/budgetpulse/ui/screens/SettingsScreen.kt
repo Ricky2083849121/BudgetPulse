@@ -32,6 +32,7 @@ import com.example.budgetpulse.ui.components.BudgetTextField
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.budgetpulse.BudgetPulseApp
 import com.example.budgetpulse.data.auth.AuthState
+import android.util.Log
 
 @Composable
 fun SettingsScreen(
@@ -78,7 +79,10 @@ fun SettingsScreen(
                         BudgetChip(
                             text = option,
                             selected = settings.theme == option,
-                            onClick = { scope.launch { try { store.setTheme(option) } catch(e: CancellationException) { throw e } catch(e: Exception) { feedback = "Could not save theme. Try again." } } },
+                            onClick = { scope.launch { try {
+                                store.setTheme(option)
+                                Log.d("SettingsDebug", "Theme changed to $option")
+                            } catch(e: CancellationException) { throw e } catch(e: Exception) { feedback = "Could not save theme. Try again." } } },
                             modifier = Modifier.weight(1f)
                         )
                     }
@@ -111,7 +115,11 @@ fun SettingsScreen(
                         } else {
                             saving = true
                             scope.launch {
-                                try { store.setTarget(amount); feedback = "Savings target saved." }
+                                try {
+                                    store.setTarget(amount)
+                                    Log.d("SavingsTargetDebug", "Savings target saved: $amount USD")
+                                    feedback = "Savings target saved."
+                                }
                                 catch(e: CancellationException) { throw e }
                                 catch(e: Exception) { feedback = "Could not save target. Try again." }
                                 finally { saving = false }
